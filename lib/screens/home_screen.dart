@@ -16,6 +16,20 @@ class _HomeScreenState extends State<HomeScreen> {
   int _navIndex = 0;
 
   final List<String> _chipLabels = const ['ทันที', '15 นาที', '30 นาที'];
+  final TextEditingController _callerNameController =
+      TextEditingController(text: 'แม่');
+
+  @override
+  void initState() {
+    super.initState();
+    _callerNameController.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _callerNameController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +42,8 @@ class _HomeScreenState extends State<HomeScreen> {
             _buildGreeting(),
             _buildEnergyCard(),
             _buildSectionHeading('ต้องออกจากสถานการณ์นี้เดี๋ยวนี้'),
+            _buildCallerNameField(),
+            const SizedBox(height: 12),
             _buildEscapeCard(context),
             const SizedBox(height: 12),
             _buildEscapeChips(),
@@ -160,6 +176,48 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // ---------------- Caller name input ----------------
+  Widget _buildCallerNameField() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.paperSoft,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Text(
+            'ชื่อผู้โทร',
+            style: TextStyle(
+              fontSize: 13,
+              color: AppColors.textMuted,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: TextField(
+              controller: _callerNameController,
+              textAlign: TextAlign.right,
+              maxLength: 20,
+              style: const TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textStrong,
+              ),
+              decoration: const InputDecoration(
+                counterText: '',
+                border: InputBorder.none,
+                isDense: true,
+                hintText: 'เช่น แม่, เพื่อน, ที่ทำงาน',
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   // ---------------- Escape / fake call card ----------------
   Widget _buildEscapeCard(BuildContext context) {
     return Material(
@@ -190,7 +248,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Text('โทรปลอมทันที', style: AppTextStyles.cardTitle),
                     const SizedBox(height: 3),
                     Text(
-                      'สายเรียกเข้าใน 15 วินาที พร้อมชื่อผู้โทรที่ตั้งไว้',
+                      'สายเรียกเข้าจาก "${_callerNameController.text.trim().isEmpty ? 'ไม่ทราบชื่อ' : _callerNameController.text.trim()}"',
                       style: TextStyle(
                         fontSize: 13,
                         color: Colors.white.withOpacity(.78),
@@ -214,10 +272,14 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
 
   Future<void> _onFakeCallPressed(BuildContext context) async {
+    final callerName = _callerNameController.text.trim().isEmpty
+        ? 'ไม่ทราบชื่อ'
+        : _callerNameController.text.trim();
+
     try {
       await FakeCallService.instance.scheduleFakeCall(
         delay: _chipDelays[_selectedChip],
-        callerName: 'แม่', // TODO: ให้ผู้ใช้ตั้งชื่อผู้โทรเองได้ในเวอร์ชันถัดไป
+        callerName: callerName,
       );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
