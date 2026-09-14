@@ -12,24 +12,51 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _selectedChip = 0; // 0 = ทันที, 1 = 15 นาที, 2 = 30 นาที
   int _navIndex = 0;
 
-  final List<String> _chipLabels = const ['ทันที', '15 นาที', '30 นาที'];
   final TextEditingController _callerNameController =
       TextEditingController(text: 'แม่');
+
+  // โหมดเวลา: 'ทันที' หรือ 'กำหนดเอง'
+  String _timeMode = 'ทันที';
+  final TextEditingController _customAmountController =
+      TextEditingController(text: '15');
+  String _customUnit = 'นาที'; // 'วินาที' หรือ 'นาที'
 
   @override
   void initState() {
     super.initState();
     _callerNameController.addListener(() => setState(() {}));
+    _customAmountController.addListener(() => setState(() {}));
   }
 
   @override
   void dispose() {
     _callerNameController.dispose();
+    _customAmountController.dispose();
     super.dispose();
   }
+
+  // ---------------- Derived values ----------------
+  Duration get _selectedDelay {
+    if (_timeMode == 'ทันที') return const Duration(seconds: 5);
+    final amount = int.tryParse(_customAmountController.text) ?? 1;
+    return _customUnit == 'วินาที'
+        ? Duration(seconds: amount)
+        : Duration(minutes: amount);
+  }
+
+  String get _selectedDelayLabel {
+    if (_timeMode == 'ทันที') return 'ทันที';
+    final amount = _customAmountController.text.trim().isEmpty
+        ? '0'
+        : _customAmountController.text.trim();
+    return '$amount $_customUnit';
+  }
+
+  String get _callerName => _callerNameController.text.trim().isEmpty
+      ? 'ไม่ทราบชื่อ'
+      : _callerNameController.text.trim();
 
   @override
   Widget build(BuildContext context) {
@@ -42,11 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _buildGreeting(),
             _buildEnergyCard(),
             _buildSectionHeading('ต้องออกจากสถานการณ์นี้เดี๋ยวนี้'),
-            _buildCallerNameField(),
-            const SizedBox(height: 12),
             _buildEscapeCard(context),
-            const SizedBox(height: 12),
-            _buildEscapeChips(),
             _buildSectionHeading('เครื่องมือช่วยเหลือ', actionLabel: 'ดูทั้งหมด'),
             _buildToolGrid(),
             _buildSectionHeading('บันทึกวันนี้'),
@@ -176,114 +199,85 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ---------------- Caller name input ----------------
-  Widget _buildCallerNameField() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      decoration: BoxDecoration(
-        color: AppColors.paperSoft,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          Text(
-            'ชื่อผู้โทร',
-            style: TextStyle(
-              fontSize: 13,
-              color: AppColors.textMuted,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: TextField(
-              controller: _callerNameController,
-              textAlign: TextAlign.right,
-              maxLength: 20,
-              style: const TextStyle(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textStrong,
-              ),
-              decoration: const InputDecoration(
-                counterText: '',
-                border: InputBorder.none,
-                isDense: true,
-                hintText: 'เช่น แม่, เพื่อน, ที่ทำงาน',
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   // ---------------- Escape / fake call card ----------------
   Widget _buildEscapeCard(BuildContext context) {
-    return Material(
-      color: AppColors.berry,
-      borderRadius: BorderRadius.circular(28),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(28),
-        onTap: () => _onFakeCallPressed(context),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(.16),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(Icons.call_rounded,
-                    color: AppColors.textOnDark, size: 24),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('โทรปลอมทันที', style: AppTextStyles.cardTitle),
-                    const SizedBox(height: 3),
-                    Text(
-                      'สายเรียกเข้าจาก "${_callerNameController.text.trim().isEmpty ? 'ไม่ทราบชื่อ' : _callerNameController.text.trim()}"',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.white.withOpacity(.78),
-                      ),
+    return Stack(
+      children: [
+        Material(
+          color: AppColors.berry,
+          borderRadius: BorderRadius.circular(28),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(28),
+            onTap: () => _onFakeCallPressed(context),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 44, 20),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(.16),
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                  ],
-                ),
+                    child: const Icon(Icons.call_rounded,
+                        color: AppColors.textOnDark, size: 24),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('โทรปลอมทันที', style: AppTextStyles.cardTitle),
+                        const SizedBox(height: 3),
+                        Text(
+                          'จาก "$_callerName" • $_selectedDelayLabel',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.white.withOpacity(.78),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
-      ),
+        Positioned(
+          top: 0,
+          bottom: 0,
+          right: 14,
+          child: Center(
+            child: GestureDetector(
+              onTap: () => _openFakeCallSettings(context),
+              child: Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(.16),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.settings_rounded,
+                    size: 16, color: AppColors.textOnDark),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
-  // "ทันที" ตั้งเป็น 5 วินาทีเพื่อให้ทดสอบเห็นผลเร็ว ส่วน 15/30 นาทีคือของจริง
-  static const List<Duration> _chipDelays = [
-    Duration(seconds: 5),
-    Duration(minutes: 15),
-    Duration(minutes: 30),
-  ];
-
   Future<void> _onFakeCallPressed(BuildContext context) async {
-    final callerName = _callerNameController.text.trim().isEmpty
-        ? 'ไม่ทราบชื่อ'
-        : _callerNameController.text.trim();
-
     try {
       await FakeCallService.instance.scheduleFakeCall(
-        delay: _chipDelays[_selectedChip],
-        callerName: callerName,
+        delay: _selectedDelay,
+        callerName: _callerName,
       );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('ตั้งเวลาโทรปลอม: ${_chipLabels[_selectedChip]}')),
+          SnackBar(content: Text('ตั้งเวลาโทรปลอม: $_selectedDelayLabel')),
         );
       }
     } catch (e) {
@@ -295,35 +289,203 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Widget _buildEscapeChips() {
-    return Row(
-      children: List.generate(_chipLabels.length, (index) {
-        final isActive = _selectedChip == index;
-        return Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(right: index == 2 ? 0 : 8),
-            child: GestureDetector(
-              onTap: () => setState(() => _selectedChip = index),
-              child: Container(
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(vertical: 9),
-                decoration: BoxDecoration(
-                  color: isActive ? AppColors.inkDeep : AppColors.paperSoft,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  _chipLabels[index],
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: isActive ? AppColors.textOnDark : AppColors.textStrong,
-                  ),
-                ),
+  // ---------------- Settings bottom sheet ----------------
+  void _openFakeCallSettings(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.paper,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                left: 22,
+                right: 22,
+                top: 20,
+                bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 24,
               ),
-            ),
-          ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 18),
+                      decoration: BoxDecoration(
+                        color: AppColors.paperSoft,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
+                  Text('ตั้งค่าโทรปลอม', style: AppTextStyles.sectionHeading),
+                  const SizedBox(height: 20),
+
+                  // ชื่อผู้โทร
+                  Text('ชื่อผู้โทร',
+                      style: AppTextStyles.body
+                          .copyWith(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: AppColors.paperSoft,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: TextField(
+                      controller: _callerNameController,
+                      maxLength: 20,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textStrong,
+                      ),
+                      decoration: const InputDecoration(
+                        counterText: '',
+                        border: InputBorder.none,
+                        isDense: true,
+                        hintText: 'เช่น แม่, เพื่อน, ที่ทำงาน',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // เวลาก่อนสายเข้า
+                  Text('เวลาก่อนสายเข้า',
+                      style: AppTextStyles.body
+                          .copyWith(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+
+                  // Dropdown เลือกโหมด: ทันที / กำหนดเอง
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: AppColors.paperSoft,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: _timeMode,
+                        isExpanded: true,
+                        icon: const Icon(Icons.keyboard_arrow_down_rounded,
+                            color: AppColors.textMuted),
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textStrong,
+                        ),
+                        items: const [
+                          DropdownMenuItem(value: 'ทันที', child: Text('ทันที')),
+                          DropdownMenuItem(
+                              value: 'กำหนดเอง', child: Text('กำหนดเอง')),
+                        ],
+                        onChanged: (value) {
+                          if (value == null) return;
+                          setSheetState(() => _timeMode = value);
+                          setState(() {});
+                        },
+                      ),
+                    ),
+                  ),
+
+                  // ถ้าเลือก "กำหนดเอง" โชว์ช่องเลข + หน่วยเวลา
+                  if (_timeMode == 'กำหนดเอง') ...[
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 14),
+                            decoration: BoxDecoration(
+                              color: AppColors.paperSoft,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: TextField(
+                              controller: _customAmountController,
+                              keyboardType: TextInputType.number,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textStrong,
+                              ),
+                              decoration: const InputDecoration(
+                                border: InputBorder.none,
+                                isDense: true,
+                                hintText: '15',
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          flex: 2,
+                          child: Container(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 14),
+                            decoration: BoxDecoration(
+                              color: AppColors.paperSoft,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<String>(
+                                value: _customUnit,
+                                isExpanded: true,
+                                icon: const Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    color: AppColors.textMuted),
+                                style: const TextStyle(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textStrong,
+                                ),
+                                items: const [
+                                  DropdownMenuItem(
+                                      value: 'วินาที', child: Text('วินาที')),
+                                  DropdownMenuItem(
+                                      value: 'นาที', child: Text('นาที')),
+                                ],
+                                onChanged: (value) {
+                                  if (value == null) return;
+                                  setSheetState(() => _customUnit = value);
+                                  setState(() {});
+                                },
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.of(sheetContext).pop(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.inkDeep,
+                        foregroundColor: AppColors.textOnDark,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14)),
+                      ),
+                      child: const Text('เสร็จสิ้น'),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         );
-      }),
+      },
     );
   }
 
@@ -391,7 +553,8 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 4),
           Text(
             subtitle,
-            style: const TextStyle(fontSize: 12, color: AppColors.textMuted, height: 1.4),
+            style: const TextStyle(
+                fontSize: 12, color: AppColors.textMuted, height: 1.4),
           ),
         ],
       ),
@@ -409,11 +572,13 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('วันนี้รู้สึกอย่างไรหลังเจอผู้คน?', style: AppTextStyles.journalQuestion),
+          Text('วันนี้รู้สึกอย่างไรหลังเจอผู้คน?',
+              style: AppTextStyles.journalQuestion),
           const SizedBox(height: 12),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               color: AppColors.paper,
               borderRadius: BorderRadius.circular(12),
@@ -457,7 +622,8 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Icon(items[index].$1, size: 22, color: color),
                 const SizedBox(height: 5),
-                Text(items[index].$2, style: AppTextStyles.navLabel.copyWith(color: color)),
+                Text(items[index].$2,
+                    style: AppTextStyles.navLabel.copyWith(color: color)),
               ],
             ),
           );
