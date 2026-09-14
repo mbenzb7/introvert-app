@@ -39,9 +39,12 @@ lib/
 
 ## ตั้งค่าเพิ่มเติมสำหรับฟีเจอร์ Fake Call (สำคัญ ต้องทำก่อนรัน)
 
+### 1. AndroidManifest.xml
+
 เปิดไฟล์ `android/app/src/main/AndroidManifest.xml` ในโปรเจกต์ของคุณ
 (คนละไฟล์กับที่อยู่ในชุดนี้ — เป็นไฟล์ที่ `flutter create` สร้างไว้ให้อัตโนมัติ)
-แล้วเพิ่ม permission เหล่านี้ไว้เหนือแท็ก `<application>`:
+
+เพิ่ม permission เหล่านี้ไว้**เหนือ**แท็ก `<application>`:
 
 ```xml
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
@@ -50,14 +53,48 @@ lib/
 <uses-permission android:name="android.permission.VIBRATE"/>
 ```
 
-ถ้าไม่เพิ่มส่วนนี้ แจ้งเตือนจะไม่มีสิทธิ์แสดงผลแบบเต็มจอ (full-screen intent)
-ซึ่งเป็นหัวใจของฟีเจอร์นี้
+เพิ่ม receiver เหล่านี้ไว้**ข้างใน** `<application>...</application>` (ก่อนแท็กปิด):
+
+```xml
+<receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+<receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+    <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED"/>
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+        <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+        <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+    </intent-filter>
+</receiver>
+```
+
+ถ้าขาด receiver พวกนี้ การตั้งเวลาจะ "สำเร็จ" ในโค้ด (ไม่ error) แต่แจ้งเตือนจะไม่ยิงออกมาจริงเมื่อถึงเวลา
+
+### 2. build.gradle.kts (core library desugaring)
+
+เปิด `android/app/build.gradle.kts` ตรวจว่ามีส่วนนี้ในบล็อก `android { compileOptions { ... } }`:
+
+```kotlin
+compileOptions {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+    isCoreLibraryDesugaringEnabled = true
+}
+```
+
+และเพิ่มบล็อกนี้ต่อท้ายไฟล์ (นอก `android { }`):
+
+```kotlin
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}
+```
 
 ## จุดที่ยังต้องต่อยอด
 
-- ปุ่ม "โทรปลอมทันที" ตอนนี้ตั้งเวลาแจ้งเตือนจริงแล้วผ่าน `flutter_local_notifications`
-  เมื่อแตะแจ้งเตือนจะเปิดหน้าจอ `FakeCallScreen` ที่หน้าตาเหมือนสายเรียกเข้า
-  ปุ่ม "ทันที" ตั้งไว้ที่ 5 วินาทีเพื่อให้ทดสอบเห็นผลเร็ว
+- ปุ่ม "โทรปลอมทันที" ตั้งเวลาแจ้งเตือนจริงผ่าน `flutter_local_notifications`
+  โดยใช้โหมด `AndroidScheduleMode.alarmClock` (แม่นยำที่สุด มีไอคอนนาฬิกาเล็กๆ
+  ขึ้นในแถบสถานะช่วงที่ตั้งเวลาไว้) เมื่อแตะแจ้งเตือนจะเปิดหน้าจอ `FakeCallScreen`
+  ที่หน้าตาเหมือนสายเรียกเข้า ปุ่ม "ทันที" ตั้งไว้ที่ 5 วินาทีเพื่อให้ทดสอบเห็นผลเร็ว
 - ชื่อผู้โทร "แม่" ยัง hardcode ไว้ในโค้ด — ขั้นต่อไปควรให้ผู้ใช้ตั้งชื่อเองได้
 - ตัวเลข 58%, "3 ครั้ง", "20 นาที" เป็นข้อมูลตัวอย่างที่ hardcode ไว้
   ขั้นต่อไปคือต่อกับ state จริงหรือ Firebase

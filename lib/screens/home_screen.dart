@@ -168,7 +168,6 @@ class _HomeScreenState extends State<HomeScreen> {
       child: InkWell(
         borderRadius: BorderRadius.circular(28),
         onTap: () => _onFakeCallPressed(context),
-        onLongPress: () => _onTestNotificationPressed(context),
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Row(
@@ -229,24 +228,6 @@ class _HomeScreenState extends State<HomeScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('เกิดข้อผิดพลาด: $e')),
-        );
-      }
-    }
-  }
-
-  // DEBUG ONLY: กดค้างที่ปุ่มโทรปลอมเพื่อทดสอบแจ้งเตือนทันที ไม่ผ่านการตั้งเวลา
-  Future<void> _onTestNotificationPressed(BuildContext context) async {
-    try {
-      await FakeCallService.instance.showTestNotification();
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('ส่งแจ้งเตือนทดสอบแล้ว ลองปัดแถบแจ้งเตือนดู')),
-        );
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('แจ้งเตือนทดสอบ error: $e')),
         );
       }
     }
