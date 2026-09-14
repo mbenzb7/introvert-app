@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/energy_gauge.dart';
+import '../services/fake_call_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -167,6 +168,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: InkWell(
         borderRadius: BorderRadius.circular(28),
         onTap: () => _onFakeCallPressed(context),
+        onLongPress: () => _onTestNotificationPressed(context),
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Row(
@@ -205,12 +207,49 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _onFakeCallPressed(BuildContext context) {
-    // TODO: เชื่อมกับ flutter_local_notifications เพื่อสร้างสายเรียกเข้าจำลองจริง
-    // ตามเวลาที่เลือกใน _selectedChip
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('ตั้งเวลาโทรปลอม: ${_chipLabels[_selectedChip]}')),
-    );
+  // "ทันที" ตั้งเป็น 5 วินาทีเพื่อให้ทดสอบเห็นผลเร็ว ส่วน 15/30 นาทีคือของจริง
+  static const List<Duration> _chipDelays = [
+    Duration(seconds: 5),
+    Duration(minutes: 15),
+    Duration(minutes: 30),
+  ];
+
+  Future<void> _onFakeCallPressed(BuildContext context) async {
+    try {
+      await FakeCallService.instance.scheduleFakeCall(
+        delay: _chipDelays[_selectedChip],
+        callerName: 'แม่', // TODO: ให้ผู้ใช้ตั้งชื่อผู้โทรเองได้ในเวอร์ชันถัดไป
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('ตั้งเวลาโทรปลอม: ${_chipLabels[_selectedChip]}')),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('เกิดข้อผิดพลาด: $e')),
+        );
+      }
+    }
+  }
+
+  // DEBUG ONLY: กดค้างที่ปุ่มโทรปลอมเพื่อทดสอบแจ้งเตือนทันที ไม่ผ่านการตั้งเวลา
+  Future<void> _onTestNotificationPressed(BuildContext context) async {
+    try {
+      await FakeCallService.instance.showTestNotification();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('ส่งแจ้งเตือนทดสอบแล้ว ลองปัดแถบแจ้งเตือนดู')),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('แจ้งเตือนทดสอบ error: $e')),
+        );
+      }
+    }
   }
 
   Widget _buildEscapeChips() {

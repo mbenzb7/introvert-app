@@ -37,10 +37,30 @@ lib/
     home_screen.dart           -> หน้าแรกทั้งหมด ประกอบทุกส่วนเข้าด้วยกัน
 ```
 
+## ตั้งค่าเพิ่มเติมสำหรับฟีเจอร์ Fake Call (สำคัญ ต้องทำก่อนรัน)
+
+เปิดไฟล์ `android/app/src/main/AndroidManifest.xml` ในโปรเจกต์ของคุณ
+(คนละไฟล์กับที่อยู่ในชุดนี้ — เป็นไฟล์ที่ `flutter create` สร้างไว้ให้อัตโนมัติ)
+แล้วเพิ่ม permission เหล่านี้ไว้เหนือแท็ก `<application>`:
+
+```xml
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+<uses-permission android:name="android.permission.VIBRATE"/>
+```
+
+ถ้าไม่เพิ่มส่วนนี้ แจ้งเตือนจะไม่มีสิทธิ์แสดงผลแบบเต็มจอ (full-screen intent)
+ซึ่งเป็นหัวใจของฟีเจอร์นี้
+
 ## จุดที่ยังต้องต่อยอด
 
-- ปุ่ม "โทรปลอมทันที" ตอนนี้แค่โชว์ snackbar ยังไม่โทรจริง
-  ขั้นต่อไปคือเชื่อมกับ `flutter_local_notifications` เพื่อสร้างการแจ้งเตือน/หน้าจอ
-  เต็มจอที่หน้าตาเหมือนสายเรียกเข้าจริงตามเวลาที่เลือกในปุ่ม chip
+- ปุ่ม "โทรปลอมทันที" ตอนนี้ตั้งเวลาแจ้งเตือนจริงแล้วผ่าน `flutter_local_notifications`
+  เมื่อแตะแจ้งเตือนจะเปิดหน้าจอ `FakeCallScreen` ที่หน้าตาเหมือนสายเรียกเข้า
+  ปุ่ม "ทันที" ตั้งไว้ที่ 5 วินาทีเพื่อให้ทดสอบเห็นผลเร็ว
+- ชื่อผู้โทร "แม่" ยัง hardcode ไว้ในโค้ด — ขั้นต่อไปควรให้ผู้ใช้ตั้งชื่อเองได้
 - ตัวเลข 58%, "3 ครั้ง", "20 นาที" เป็นข้อมูลตัวอย่างที่ hardcode ไว้
   ขั้นต่อไปคือต่อกับ state จริงหรือ Firebase
+- เสียง ringtone ยังใช้เสียงแจ้งเตือนปกติของระบบ ยังไม่ใช่เสียงโทรศัพท์จริง
+  ถ้าต้องการเสียงเรียกเข้าแบบเฉพาะ ต้องเพิ่มไฟล์เสียงเข้า `android/app/src/main/res/raw/`
+  แล้วอ้างอิงใน `AndroidNotificationDetails(sound: ...)`
