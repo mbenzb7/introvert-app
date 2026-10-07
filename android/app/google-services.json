@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "725774987320",
+    "project_id": "introvert-app-mbenzb7-cac1c",
+    "storage_bucket": "introvert-app-mbenzb7-cac1c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:725774987320:android:ff7a5ced6583459f98b6cd",
+        "android_client_info": {
+          "package_name": "com.example.introvert_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBDJZJCIg4tXGSKhbWuOTZkKTg3-5OUmMA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

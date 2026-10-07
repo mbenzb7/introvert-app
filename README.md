@@ -101,6 +101,28 @@ org.gradle.parallel=false
   `lib/data/articles.dart`, `lib/screens/articles_screen.dart`,
   `lib/screens/article_detail_screen.dart`)
 
+## กำลังทำ: แท็บโปรไฟล์ + Login (Firebase Auth)
+
+โค้ดฝั่ง Flutter เขียนไว้แล้ว (`lib/services/auth_service.dart`,
+`lib/screens/profile_screen.dart`) แท็บ "โปรไฟล์" เปิดหน้านี้แล้ว
+แต่ **แอปจะ build ไม่ผ่านจนกว่าจะรัน `flutterfire configure`** เพราะ
+`lib/main.dart` อ้างถึง `lib/firebase_options.dart` ซึ่งต้องให้เครื่องมือ
+สร้างให้อัตโนมัติ (ยังไม่มีไฟล์นี้ในโปรเจกต์ตอนนี้)
+
+ขั้นตอนที่ต้องทำก่อนรันแอปต่อ:
+1. ติดตั้ง Firebase CLI (`npm install -g firebase-tools`) และ FlutterFire CLI
+   (`dart pub global activate flutterfire_cli`)
+2. `firebase login` เพื่อล็อกอินด้วย Google account
+3. `flutterfire configure` ที่ root โปรเจกต์ → สร้าง Firebase project ใหม่
+   เลือก platform android → จะได้ `lib/firebase_options.dart` และ
+   `android/app/google-services.json` อัตโนมัติ
+4. เปิดใช้งาน Email/Password ใน Firebase Console → Authentication →
+   Sign-in method
+5. `flutter pub get` แล้ว `flutter run` ใหม่ทั้งหมด (ห้าม hot reload)
+
+ตอนนี้รองรับแค่ Email/Password ก่อน ส่วน Google Sign-In จะเพิ่มทีหลัง
+(ต้องเพิ่ม SHA-1 fingerprint ของเครื่อง/keystore ใน Firebase project ด้วย)
+
 ## จุดที่ยังต้องต่อยอด
 
 - แท็บ "เครื่องมือ" และ "โปรไฟล์" ที่ bottom nav ยังไม่มีหน้าจริง (กดแล้วแค่

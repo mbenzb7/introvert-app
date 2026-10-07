@@ -10,6 +10,7 @@ import 'dart:math';
 import '../services/journal_service.dart';
 import 'journal_history_screen.dart';
 import 'articles_screen.dart';
+import 'profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -843,6 +844,13 @@ class _HomeScreenState extends State<HomeScreen> {
           // "บทความ" ยังไม่เปลี่ยนแท็บจริง แค่เปิดหน้าบทความแล้วกลับมาแท็บเดิม
           Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => const ArticlesScreen()),
+          );
+          return;
+        }
+        if (i == 3) {
+          // "โปรไฟล์" ยังไม่เปลี่ยนแท็บจริง แค่เปิดหน้าโปรไฟล์แล้วกลับมาแท็บเดิม
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const ProfileScreen()),
           );
           return;
         }
