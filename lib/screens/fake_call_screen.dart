@@ -39,7 +39,7 @@ class FakeCallScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              const Text(
                 'กำลังโทรเข้า...',
                 style: TextStyle(
                   fontSize: 15,

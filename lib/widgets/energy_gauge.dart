@@ -79,7 +79,7 @@ class _EnergyGaugeState extends State<EnergyGauge>
                   ),
                   Text(
                     widget.label,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: AppColors.textOnDarkMuted,
                       fontSize: 11,
                     ),
@@ -105,7 +105,7 @@ class _GaugePainter extends CustomPainter {
     final radius = (size.width - 12) / 2;
 
     final trackPaint = Paint()
-      ..color = Colors.white.withOpacity(.14)
+      ..color = Colors.white.withValues(alpha: .14)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 10
       ..strokeCap = StrokeCap.round;

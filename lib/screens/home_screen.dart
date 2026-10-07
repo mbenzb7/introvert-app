@@ -7,6 +7,8 @@ import '../services/social_energy_service.dart';
 import '../data/conversation_starters.dart';
 import 'panic_screen.dart';
 import 'dart:math';
+import '../services/journal_service.dart';
+import 'journal_history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -36,12 +38,22 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _currentStarter;
   final Random _random = Random();
 
+  // ---------------- Journal ----------------
+  String? _todayJournalText;
+
   @override
   void initState() {
     super.initState();
     _callerNameController.addListener(() => setState(() {}));
     _customAmountController.addListener(() => setState(() {}));
     _loadEnergyState();
+    _loadTodayJournal();
+  }
+
+  Future<void> _loadTodayJournal() async {
+    final text = await JournalService.instance.getEntry(JournalService.instance.todayKey());
+    if (!mounted) return;
+    setState(() => _todayJournalText = text);
   }
 
   @override
@@ -666,25 +678,151 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // ---------------- Journal card ----------------
   Widget _buildJournalCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.paperSoft),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'วันนี้รู้สึกอย่างไรหลังเจอผู้คน?',
-            style: AppTextStyles.journalQuestion,
+    final hasEntry = _todayJournalText != null && _todayJournalText!.isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Material(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: () => _openJournalEditor(context),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.paperSoft),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'วันนี้รู้สึกอย่างไรหลังเจอผู้คน?',
+                    style: AppTextStyles.journalQuestion,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    hasEntry ? _todayJournalText! : 'แตะเพื่อเริ่มเขียน…',
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.body.copyWith(
+                      color: hasEntry ? AppColors.textStrong : AppColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: 10),
-          Text('แตะเพื่อเริ่มเขียน…', style: AppTextStyles.body),
-        ],
+        ),
+        const SizedBox(height: 10),
+        GestureDetector(
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const JournalHistoryScreen()),
+            );
+          },
+          child: Text(
+            'ดูบันทึกย้อนหลัง',
+            style: TextStyle(
+              color: AppColors.berry,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _openJournalEditor(BuildContext context) {
+    final controller = TextEditingController(text: _todayJournalText ?? '');
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.paper,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return Padding(
+          padding: EdgeInsets.only(
+            left: 22,
+            right: 22,
+            top: 20,
+            bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 18),
+                  decoration: BoxDecoration(
+                    color: AppColors.slateSoft,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+              Text('วันนี้รู้สึกอย่างไรหลังเจอผู้คน?', style: AppTextStyles.sectionHeading),
+              const SizedBox(height: 14),
+              TextField(
+                controller: controller,
+                maxLines: 5,
+                autofocus: true,
+                decoration: InputDecoration(
+                  hintText: 'เขียนสั้นๆ ก็ได้...',
+                  filled: true,
+                  fillColor: AppColors.paperSoft,
+                  contentPadding: const EdgeInsets.all(14),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () async {
+                    await JournalService.instance.saveEntry(
+                      JournalService.instance.todayKey(),
+                      controller.text,
+                    );
+                    if (!mounted) return;
+                    setState(() {
+                      _todayJournalText =
+                          controller.text.trim().isEmpty ? null : controller.text.trim();
+                    });
+                    if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('บันทึกแล้ว')),
+                      );
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.berry,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: const Text('บันทึก'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
