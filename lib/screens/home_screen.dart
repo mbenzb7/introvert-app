@@ -9,6 +9,7 @@ import 'panic_screen.dart';
 import 'dart:math';
 import '../services/journal_service.dart';
 import 'journal_history_screen.dart';
+import 'articles_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -837,7 +838,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return BottomNavigationBar(
       currentIndex: _navIndex,
-      onTap: (i) => setState(() => _navIndex = i),
+      onTap: (i) {
+        if (i == 2) {
+          // "บทความ" ยังไม่เปลี่ยนแท็บจริง แค่เปิดหน้าบทความแล้วกลับมาแท็บเดิม
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const ArticlesScreen()),
+          );
+          return;
+        }
+        setState(() => _navIndex = i);
+      },
       type: BottomNavigationBarType.fixed,
       backgroundColor: Colors.white,
       selectedItemColor: AppColors.berry,
