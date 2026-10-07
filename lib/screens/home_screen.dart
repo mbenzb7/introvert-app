@@ -5,6 +5,7 @@ import '../widgets/energy_gauge.dart';
 import '../services/fake_call_service.dart';
 import '../services/social_energy_service.dart';
 import '../data/conversation_starters.dart';
+import 'panic_screen.dart';
 import 'dart:math';
 
 class HomeScreen extends StatefulWidget {
@@ -505,8 +506,8 @@ class _HomeScreenState extends State<HomeScreen> {
               label: 'ปุ่มฉุกเฉิน',
               color: AppColors.gold,
               onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('ฟีเจอร์นี้กำลังจะมาเร็วๆ นี้')),
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const PanicScreen()),
                 );
               },
             ),
