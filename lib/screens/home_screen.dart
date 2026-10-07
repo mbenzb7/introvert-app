@@ -4,6 +4,8 @@ import '../theme/app_text_styles.dart';
 import '../widgets/energy_gauge.dart';
 import '../services/fake_call_service.dart';
 import '../services/social_energy_service.dart';
+import '../data/conversation_starters.dart';
+import 'dart:math';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -27,6 +29,11 @@ class _HomeScreenState extends State<HomeScreen> {
   // ---------------- Social Energy Tracker (ข้อมูลจริง) ----------------
   SocialEnergyState? _energyState;
   bool _loggingInteraction = false;
+
+  // ---------------- Conversation Starter ----------------
+  String _starterCategory = 'ทั่วไป';
+  String? _currentStarter;
+  final Random _random = Random();
 
   @override
   void initState() {
@@ -497,6 +504,11 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: Icons.bolt_rounded,
               label: 'ปุ่มฉุกเฉิน',
               color: AppColors.gold,
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('ฟีเจอร์นี้กำลังจะมาเร็วๆ นี้')),
+                );
+              },
             ),
           ),
           const SizedBox(width: 14),
@@ -505,6 +517,7 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: Icons.chat_bubble_outline_rounded,
               label: 'หาเรื่องคุย',
               color: AppColors.slate,
+              onTap: () => _openConversationStarter(context),
             ),
           ),
         ],
@@ -516,21 +529,137 @@ class _HomeScreenState extends State<HomeScreen> {
     required IconData icon,
     required String label,
     required Color color,
+    VoidCallback? onTap,
   }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 20),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.paperSoft),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 20),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.paperSoft),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, color: color, size: 26),
+              const SizedBox(height: 8),
+              Text(label, style: AppTextStyles.body),
+            ],
+          ),
+        ),
       ),
-      child: Column(
-        children: [
-          Icon(icon, color: color, size: 26),
-          const SizedBox(height: 8),
-          Text(label, style: AppTextStyles.body),
-        ],
+    );
+  }
+
+  // ---------------- Conversation Starter sheet ----------------
+  void _openConversationStarter(BuildContext context) {
+    _currentStarter = ConversationStarters.starters(_starterCategory)[
+        _random.nextInt(ConversationStarters.starters(_starterCategory).length)];
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.paper,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            void pickNew() {
+              final list = ConversationStarters.starters(_starterCategory);
+              setSheetState(() {
+                _currentStarter = list[_random.nextInt(list.length)];
+              });
+            }
+
+            return Padding(
+              padding: EdgeInsets.only(
+                left: 22,
+                right: 22,
+                top: 20,
+                bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 24,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 18),
+                      decoration: BoxDecoration(
+                        color: AppColors.slateSoft,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
+                  Text('หาเรื่องคุย', style: AppTextStyles.sectionHeading),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: ConversationStarters.allCategories.map((cat) {
+                      final selected = cat == _starterCategory;
+                      return ChoiceChip(
+                        label: Text(cat),
+                        selected: selected,
+                        selectedColor: AppColors.berrySoft,
+                        backgroundColor: AppColors.paperSoft,
+                        labelStyle: TextStyle(
+                          color: selected ? AppColors.berry : AppColors.textMuted,
+                          fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                        ),
+                        onSelected: (_) {
+                          _starterCategory = cat;
+                          pickNew();
+                        },
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 20),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: AppColors.inkDeep,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      _currentStarter ?? '',
+                      style: AppTextStyles.journalQuestion.copyWith(
+                        color: AppColors.textOnDark,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: pickNew,
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: const Text('สุ่มหัวข้อใหม่'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.berry,
+                        side: const BorderSide(color: AppColors.berry),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
