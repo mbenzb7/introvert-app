@@ -3,6 +3,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/energy_gauge.dart';
 import '../services/fake_call_service.dart';
+import '../services/social_energy_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -23,11 +24,16 @@ class _HomeScreenState extends State<HomeScreen> {
       TextEditingController(text: '15');
   String _customUnit = 'นาที'; // 'วินาที' หรือ 'นาที'
 
+  // ---------------- Social Energy Tracker (ข้อมูลจริง) ----------------
+  SocialEnergyState? _energyState;
+  bool _loggingInteraction = false;
+
   @override
   void initState() {
     super.initState();
     _callerNameController.addListener(() => setState(() {}));
     _customAmountController.addListener(() => setState(() {}));
+    _loadEnergyState();
   }
 
   @override
@@ -37,7 +43,27 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  // ---------------- Derived values ----------------
+  Future<void> _loadEnergyState() async {
+    final state = await SocialEnergyService.instance.getState();
+    if (!mounted) return;
+    setState(() => _energyState = state);
+  }
+
+  Future<void> _logSocialInteraction() async {
+    if (_loggingInteraction) return;
+    setState(() => _loggingInteraction = true);
+    final state = await SocialEnergyService.instance.logInteraction();
+    if (!mounted) return;
+    setState(() {
+      _energyState = state;
+      _loggingInteraction = false;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('บันทึกการเข้าสังคมแล้ว')),
+    );
+  }
+
+  // ---------------- Derived values (Fake Call) ----------------
   Duration get _selectedDelay {
     if (_timeMode == 'ทันที') return const Duration(seconds: 5);
     final amount = int.tryParse(_customAmountController.text) ?? 1;
@@ -83,12 +109,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // ---------------- Greeting ----------------
   Widget _buildGreeting() {
+    final now = DateTime.now();
+    final dateLabel = '${now.day}/${now.month}/${now.year}';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 14, 2, 22),
+      padding: const EdgeInsets.only(bottom: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('วันพฤหัสบดี, 4 กันยายน', style: AppTextStyles.eyebrow),
+          Text(dateLabel, style: AppTextStyles.eyebrow),
           const SizedBox(height: 4),
           Text('สวัสดีตอนเย็น', style: AppTextStyles.greeting),
         ],
@@ -98,20 +126,28 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // ---------------- Energy hero card ----------------
   Widget _buildEnergyCard() {
+    final state = _energyState;
+    final percent = state?.percent ?? 1.0;
+    final count = state?.interactionCount ?? 0;
+    final restMinutes = state?.recommendedRestMinutes ?? 0;
+    final statusText = state?.statusMessage ?? 'กำลังโหลดข้อมูล...';
+
     return Container(
-      padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
+      margin: const EdgeInsets.only(bottom: 22),
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
         gradient: const LinearGradient(
+          colors: [AppColors.inkDeep, AppColors.inkDeep2],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.inkDeep, AppColors.inkDeep2],
         ),
+        borderRadius: BorderRadius.circular(28),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
                 child: Column(
@@ -120,36 +156,50 @@ class _HomeScreenState extends State<HomeScreen> {
                     Text(
                       'พลังงานทางสังคมวันนี้',
                       style: TextStyle(
-                        fontSize: 14.5,
                         color: AppColors.textOnDarkMuted,
+                        fontSize: 13,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      'เหลือพอสำหรับกิจกรรมเบาๆ ก่อนควรพัก',
-                      style: AppTextStyles.energyStatus,
-                    ),
+                    Text(statusText, style: AppTextStyles.energyStatus),
                   ],
                 ),
               ),
-              const SizedBox(width: 16),
-              const EnergyGauge(percent: 0.58),
+              EnergyGauge(percent: percent),
             ],
           ),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.only(top: 16),
-            decoration: const BoxDecoration(
-              border: Border(
-                top: BorderSide(color: Color(0x1FF1EDE3), width: 1),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              _energyMetaItem('$count ครั้ง', 'การเข้าสังคมวันนี้'),
+              const SizedBox(width: 28),
+              _energyMetaItem('$restMinutes นาที', 'เวลาพักที่แนะนำ'),
+            ],
+          ),
+          const SizedBox(height: 18),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: _loggingInteraction ? null : _logSocialInteraction,
+              icon: _loggingInteraction
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.textOnDark,
+                      ),
+                    )
+                  : const Icon(Icons.add_rounded, color: AppColors.textOnDark, size: 18),
+              label: const Text('บันทึกว่าเพิ่งเข้าสังคมมา'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.textOnDark,
+                side: BorderSide(color: Colors.white.withOpacity(.3)),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
-            ),
-            child: Row(
-              children: [
-                _energyMetaItem('3 ครั้ง', 'การเข้าสังคมวันนี้'),
-                const SizedBox(width: 18),
-                _energyMetaItem('20 นาที', 'เวลาพักที่แนะนำ'),
-              ],
             ),
           ),
         ],
@@ -158,42 +208,38 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _energyMetaItem(String value, String label) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textOnDark,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            color: AppColors.textOnDark,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
           ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: AppColors.textOnDarkMuted,
-            ),
-          ),
-        ],
-      ),
+        ),
+        Text(
+          label,
+          style: TextStyle(color: AppColors.textOnDarkMuted, fontSize: 11),
+        ),
+      ],
     );
   }
 
   // ---------------- Section heading ----------------
   Widget _buildSectionHeading(String title, {String? actionLabel}) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 30, 2, 12),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(title, style: AppTextStyles.sectionHeading),
           if (actionLabel != null)
-            Text(actionLabel, style: AppTextStyles.body),
+            Text(
+              actionLabel,
+              style: TextStyle(color: AppColors.slate, fontSize: 12),
+            ),
         ],
       ),
     );
@@ -201,71 +247,73 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // ---------------- Escape / fake call card ----------------
   Widget _buildEscapeCard(BuildContext context) {
-    return Stack(
-      children: [
-        Material(
-          color: AppColors.berry,
-          borderRadius: BorderRadius.circular(28),
-          child: InkWell(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 22),
+      child: Stack(
+        children: [
+          Material(
+            color: AppColors.berry,
             borderRadius: BorderRadius.circular(28),
-            onTap: () => _onFakeCallPressed(context),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 44, 20),
-              child: Row(
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(.16),
-                      borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(28),
+              onTap: () => _onFakeCallPressed(context),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 44, 20),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(.16),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const Icon(Icons.call_rounded, color: Colors.white),
                     ),
-                    child: const Icon(Icons.call_rounded,
-                        color: AppColors.textOnDark, size: 24),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('โทรปลอมทันที', style: AppTextStyles.cardTitle),
-                        const SizedBox(height: 3),
-                        Text(
-                          'จาก "$_callerName" • $_selectedDelayLabel',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.white.withOpacity(.78),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('โทรปลอมทันที', style: AppTextStyles.cardTitle),
+                          const SizedBox(height: 3),
+                          Text(
+                            'จาก "$_callerName" • $_selectedDelayLabel',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Colors.white.withOpacity(.78),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          top: 0,
-          bottom: 0,
-          right: 14,
-          child: Center(
-            child: GestureDetector(
-              onTap: () => _openFakeCallSettings(context),
-              child: Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(.16),
-                  borderRadius: BorderRadius.circular(8),
+                  ],
                 ),
-                child: const Icon(Icons.settings_rounded,
-                    size: 16, color: AppColors.textOnDark),
               ),
             ),
           ),
-        ),
-      ],
+          Positioned(
+            top: 0,
+            bottom: 0,
+            right: 14,
+            child: Center(
+              child: GestureDetector(
+                onTap: () => _openFakeCallSettings(context),
+                child: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(.16),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.settings_rounded,
+                      size: 16, color: AppColors.textOnDark),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -318,164 +366,113 @@ class _HomeScreenState extends State<HomeScreen> {
                       height: 4,
                       margin: const EdgeInsets.only(bottom: 18),
                       decoration: BoxDecoration(
-                        color: AppColors.paperSoft,
+                        color: AppColors.slateSoft,
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
                   ),
                   Text('ตั้งค่าโทรปลอม', style: AppTextStyles.sectionHeading),
-                  const SizedBox(height: 20),
-
-                  // ชื่อผู้โทร
-                  Text('ชื่อผู้โทร',
-                      style: AppTextStyles.body
-                          .copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(
-                      color: AppColors.paperSoft,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: TextField(
-                      controller: _callerNameController,
-                      maxLength: 20,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textStrong,
-                      ),
-                      decoration: const InputDecoration(
-                        counterText: '',
-                        border: InputBorder.none,
-                        isDense: true,
-                        hintText: 'เช่น แม่, เพื่อน, ที่ทำงาน',
+                  const SizedBox(height: 18),
+                  Text('ชื่อผู้โทร', style: AppTextStyles.body),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _callerNameController,
+                    decoration: InputDecoration(
+                      hintText: 'เช่น แม่, เพื่อน',
+                      filled: true,
+                      fillColor: AppColors.paperSoft,
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
-
-                  // เวลาก่อนสายเข้า
-                  Text('เวลาก่อนสายเข้า',
-                      style: AppTextStyles.body
-                          .copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
-
-                  // Dropdown เลือกโหมด: ทันที / กำหนดเอง
+                  const SizedBox(height: 18),
+                  Text('เวลาก่อนสายเข้า', style: AppTextStyles.body),
+                  const SizedBox(height: 6),
                   Container(
-                    width: double.infinity,
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(
                       color: AppColors.paperSoft,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: _timeMode,
                         isExpanded: true,
-                        icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                            color: AppColors.textMuted),
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textStrong,
-                        ),
                         items: const [
                           DropdownMenuItem(value: 'ทันที', child: Text('ทันที')),
-                          DropdownMenuItem(
-                              value: 'กำหนดเอง', child: Text('กำหนดเอง')),
+                          DropdownMenuItem(value: 'กำหนดเอง', child: Text('กำหนดเอง')),
                         ],
                         onChanged: (value) {
                           if (value == null) return;
                           setSheetState(() => _timeMode = value);
-                          setState(() {});
+                          setState(() => _timeMode = value);
                         },
                       ),
                     ),
                   ),
-
-                  // ถ้าเลือก "กำหนดเอง" โชว์ช่องเลข + หน่วยเวลา
                   if (_timeMode == 'กำหนดเอง') ...[
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     Row(
                       children: [
                         Expanded(
-                          child: Container(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 14),
-                            decoration: BoxDecoration(
-                              color: AppColors.paperSoft,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: TextField(
-                              controller: _customAmountController,
-                              keyboardType: TextInputType.number,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textStrong,
-                              ),
-                              decoration: const InputDecoration(
-                                border: InputBorder.none,
-                                isDense: true,
-                                hintText: '15',
+                          child: TextField(
+                            controller: _customAmountController,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              hintText: '15',
+                              filled: true,
+                              fillColor: AppColors.paperSoft,
+                              contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 12),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide.none,
                               ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          flex: 2,
-                          child: Container(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 14),
-                            decoration: BoxDecoration(
-                              color: AppColors.paperSoft,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<String>(
-                                value: _customUnit,
-                                isExpanded: true,
-                                icon: const Icon(
-                                    Icons.keyboard_arrow_down_rounded,
-                                    color: AppColors.textMuted),
-                                style: const TextStyle(
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textStrong,
-                                ),
-                                items: const [
-                                  DropdownMenuItem(
-                                      value: 'วินาที', child: Text('วินาที')),
-                                  DropdownMenuItem(
-                                      value: 'นาที', child: Text('นาที')),
-                                ],
-                                onChanged: (value) {
-                                  if (value == null) return;
-                                  setSheetState(() => _customUnit = value);
-                                  setState(() {});
-                                },
-                              ),
+                        const SizedBox(width: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          decoration: BoxDecoration(
+                            color: AppColors.paperSoft,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<String>(
+                              value: _customUnit,
+                              items: const [
+                                DropdownMenuItem(
+                                    value: 'วินาที', child: Text('วินาที')),
+                                DropdownMenuItem(value: 'นาที', child: Text('นาที')),
+                              ],
+                              onChanged: (value) {
+                                if (value == null) return;
+                                setSheetState(() => _customUnit = value);
+                                setState(() => _customUnit = value);
+                              },
                             ),
                           ),
                         ),
                       ],
                     ),
                   ],
-
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 22),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () => Navigator.of(sheetContext).pop(),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.inkDeep,
-                        foregroundColor: AppColors.textOnDark,
+                        backgroundColor: AppColors.berry,
+                        foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14)),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                       ),
                       child: const Text('เสร็จสิ้น'),
                     ),
@@ -491,71 +488,47 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // ---------------- Tool grid ----------------
   Widget _buildToolGrid() {
-    return Row(
-      children: [
-        Expanded(
-          child: _toolCard(
-            icon: Icons.warning_amber_rounded,
-            iconBg: AppColors.slateSoft,
-            iconColor: AppColors.inkDeep2,
-            title: 'ปุ่มฉุกเฉิน',
-            subtitle: 'ข้ออ้างออกจากวงสนทนาแบบเงียบๆ',
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 22),
+      child: Row(
+        children: [
+          Expanded(
+            child: _toolCard(
+              icon: Icons.bolt_rounded,
+              label: 'ปุ่มฉุกเฉิน',
+              color: AppColors.gold,
+            ),
           ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _toolCard(
-            icon: Icons.chat_bubble_outline_rounded,
-            iconBg: AppColors.goldSoft,
-            iconColor: const Color(0xFF8A6A1F),
-            title: 'หาเรื่องคุย',
-            subtitle: 'สุ่มคำถามเปิดบทสนทนาง่ายๆ',
+          const SizedBox(width: 14),
+          Expanded(
+            child: _toolCard(
+              icon: Icons.chat_bubble_outline_rounded,
+              label: 'หาเรื่องคุย',
+              color: AppColors.slate,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   Widget _toolCard({
     required IconData icon,
-    required Color iconBg,
-    required Color iconColor,
-    required String title,
-    required String subtitle,
+    required String label,
+    required Color color,
   }) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(vertical: 20),
       decoration: BoxDecoration(
-        color: AppColors.paperSoft,
-        borderRadius: BorderRadius.circular(20),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.paperSoft),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: Icon(icon, size: 19, color: iconColor),
-          ),
-          const SizedBox(height: 26),
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textStrong,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            subtitle,
-            style: const TextStyle(
-                fontSize: 12, color: AppColors.textMuted, height: 1.4),
-          ),
+          Icon(icon, color: color, size: 26),
+          const SizedBox(height: 8),
+          Text(label, style: AppTextStyles.body),
         ],
       ),
     );
@@ -564,30 +537,22 @@ class _HomeScreenState extends State<HomeScreen> {
   // ---------------- Journal card ----------------
   Widget _buildJournalCard() {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.paperSoft,
-        borderRadius: BorderRadius.circular(20),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.paperSoft),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('วันนี้รู้สึกอย่างไรหลังเจอผู้คน?',
-              style: AppTextStyles.journalQuestion),
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: AppColors.paper,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              'แตะเพื่อเริ่มเขียน…',
-              style: TextStyle(fontSize: 13.5, color: AppColors.textMuted),
-            ),
+          Text(
+            'วันนี้รู้สึกอย่างไรหลังเจอผู้คน?',
+            style: AppTextStyles.journalQuestion,
           ),
+          const SizedBox(height: 10),
+          Text('แตะเพื่อเริ่มเขียน…', style: AppTextStyles.body),
         ],
       ),
     );
@@ -596,39 +561,22 @@ class _HomeScreenState extends State<HomeScreen> {
   // ---------------- Bottom nav ----------------
   Widget _buildNavBar() {
     final items = [
-      (Icons.home_rounded, 'หน้าแรก'),
-      (Icons.grid_view_rounded, 'เครื่องมือ'),
-      (Icons.article_outlined, 'บทความ'),
-      (Icons.person_outline_rounded, 'โปรไฟล์'),
+      ('หน้าแรก', Icons.home_rounded),
+      ('เครื่องมือ', Icons.build_rounded),
+      ('บทความ', Icons.menu_book_rounded),
+      ('โปรไฟล์', Icons.person_rounded),
     ];
 
-    return Container(
-      height: 84,
-      padding: const EdgeInsets.only(top: 12),
-      decoration: BoxDecoration(
-        color: AppColors.paper.withOpacity(.95),
-        border: const Border(
-          top: BorderSide(color: Color(0x14232620), width: 1),
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(items.length, (index) {
-          final isActive = _navIndex == index;
-          final color = isActive ? AppColors.inkDeep : AppColors.textMuted;
-          return GestureDetector(
-            onTap: () => setState(() => _navIndex = index),
-            child: Column(
-              children: [
-                Icon(items[index].$1, size: 22, color: color),
-                const SizedBox(height: 5),
-                Text(items[index].$2,
-                    style: AppTextStyles.navLabel.copyWith(color: color)),
-              ],
-            ),
-          );
-        }),
-      ),
+    return BottomNavigationBar(
+      currentIndex: _navIndex,
+      onTap: (i) => setState(() => _navIndex = i),
+      type: BottomNavigationBarType.fixed,
+      backgroundColor: Colors.white,
+      selectedItemColor: AppColors.berry,
+      unselectedItemColor: AppColors.slateSoft,
+      items: items
+          .map((e) => BottomNavigationBarItem(icon: Icon(e.$2), label: e.$1))
+          .toList(),
     );
   }
 }

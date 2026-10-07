@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 
+/// หน้าจอ "สายเรียกเข้า" ปลอม แสดงเต็มจอเมื่อผู้ใช้แตะการแจ้งเตือน
 class FakeCallScreen extends StatelessWidget {
   final String callerName;
 
-  const FakeCallScreen({super.key, this.callerName = 'ไม่ทราบชื่อ'});
+  const FakeCallScreen({super.key, required this.callerName});
 
   @override
   Widget build(BuildContext context) {
@@ -12,36 +13,38 @@ class FakeCallScreen extends StatelessWidget {
       backgroundColor: AppColors.inkDeep,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 48),
           child: Column(
             children: [
               const Spacer(flex: 2),
-              Container(
-                width: 120,
-                height: 120,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.slateSoft,
-                ),
-                child: const Icon(
-                  Icons.person_rounded,
-                  size: 64,
-                  color: AppColors.inkDeep,
+              CircleAvatar(
+                radius: 56,
+                backgroundColor: AppColors.inkDeep2,
+                child: Text(
+                  callerName.isNotEmpty ? callerName[0] : '?',
+                  style: const TextStyle(
+                    fontSize: 42,
+                    color: AppColors.textOnDark,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
               Text(
                 callerName,
                 style: const TextStyle(
-                  fontSize: 28,
+                  fontSize: 26,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textOnDark,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'กำลังโทรเข้า...',
-                style: TextStyle(fontSize: 15, color: AppColors.textOnDarkMuted),
+                style: TextStyle(
+                  fontSize: 15,
+                  color: AppColors.textOnDarkMuted,
+                ),
               ),
               const Spacer(flex: 3),
               Row(
@@ -49,17 +52,17 @@ class FakeCallScreen extends StatelessWidget {
                 children: [
                   _CallButton(
                     icon: Icons.call_end_rounded,
-                    background: AppColors.berry,
+                    color: AppColors.berry,
                     onTap: () => Navigator.of(context).maybePop(),
                   ),
                   _CallButton(
                     icon: Icons.call_rounded,
-                    background: const Color(0xFF3E9142),
+                    color: const Color(0xFF3E9142),
                     onTap: () => Navigator.of(context).maybePop(),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 24),
             ],
           ),
         ),
@@ -70,12 +73,12 @@ class FakeCallScreen extends StatelessWidget {
 
 class _CallButton extends StatelessWidget {
   final IconData icon;
-  final Color background;
+  final Color color;
   final VoidCallback onTap;
 
   const _CallButton({
     required this.icon,
-    required this.background,
+    required this.color,
     required this.onTap,
   });
 
@@ -86,7 +89,7 @@ class _CallButton extends StatelessWidget {
       child: Container(
         width: 64,
         height: 64,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: background),
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         child: Icon(icon, color: Colors.white, size: 28),
       ),
     );

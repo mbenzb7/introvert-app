@@ -4,8 +4,6 @@ import 'screens/home_screen.dart';
 import 'screens/fake_call_screen.dart';
 import 'services/fake_call_service.dart';
 
-/// ใช้ navigatorKey เพื่อเปิดหน้าจอสายเรียกเข้าได้
-/// แม้ตอนที่ผู้ใช้แตะแจ้งเตือนจากนอกแอป (ไม่มี BuildContext ปกติให้ใช้)
 final navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {

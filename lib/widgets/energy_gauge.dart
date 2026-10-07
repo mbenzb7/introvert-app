@@ -1,7 +1,8 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 
-/// วงกลมแสดง % พลังงานทางสังคมที่เหลือ พร้อมแอนิเมชันไล่ค่าตอนโหลดหน้า
+/// วงแหวนแสดงระดับพลังงานทางสังคม แบบแอนิเมชัน
 class EnergyGauge extends StatefulWidget {
   final double percent; // 0.0 - 1.0
   final String label;
@@ -18,8 +19,8 @@ class EnergyGauge extends StatefulWidget {
 
 class _EnergyGaugeState extends State<EnergyGauge>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _animation;
+  late AnimationController _controller;
+  late Animation<double> _animation;
 
   @override
   void initState() {
@@ -35,6 +36,16 @@ class _EnergyGaugeState extends State<EnergyGauge>
   }
 
   @override
+  void didUpdateWidget(EnergyGauge oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.percent != widget.percent) {
+      _animation = Tween<double>(begin: oldWidget.percent, end: widget.percent)
+          .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -42,17 +53,17 @@ class _EnergyGaugeState extends State<EnergyGauge>
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 96,
-      height: 96,
-      child: AnimatedBuilder(
-        animation: _animation,
-        builder: (context, child) {
-          return Stack(
+    return AnimatedBuilder(
+      animation: _animation,
+      builder: (context, _) {
+        return SizedBox(
+          width: 108,
+          height: 108,
+          child: Stack(
             alignment: Alignment.center,
             children: [
               CustomPaint(
-                size: const Size(96, 96),
+                size: const Size(108, 108),
                 painter: _GaugePainter(percent: _animation.value),
               ),
               Column(
@@ -61,67 +72,65 @@ class _EnergyGaugeState extends State<EnergyGauge>
                   Text(
                     '${(_animation.value * 100).round()}%',
                     style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w600,
                       color: AppColors.textOnDark,
-                      height: 1,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 3),
                   Text(
                     widget.label,
-                    style: const TextStyle(
-                      fontSize: 11,
+                    style: TextStyle(
                       color: AppColors.textOnDarkMuted,
+                      fontSize: 11,
                     ),
                   ),
                 ],
               ),
             ],
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
 
 class _GaugePainter extends CustomPainter {
   final double percent;
+
   _GaugePainter({required this.percent});
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = (size.width - 9) / 2;
+    final radius = (size.width - 12) / 2;
 
     final trackPaint = Paint()
-      ..color = AppColors.textOnDark.withOpacity(.14)
+      ..color = Colors.white.withOpacity(.14)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 9
-      ..strokeCap = StrokeCap.round;
-
-    final fillPaint = Paint()
-      ..color = AppColors.gold
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 9
+      ..strokeWidth = 10
       ..strokeCap = StrokeCap.round;
 
     canvas.drawCircle(center, radius, trackPaint);
 
-    const startAngle = -1.5708; // -90 degrees, start from top
-    final sweepAngle = 6.28319 * percent; // 2π * percent
+    final arcPaint = Paint()
+      ..color = AppColors.gold
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 10
+      ..strokeCap = StrokeCap.round;
+
+    const startAngle = -math.pi / 2;
+    final sweepAngle = 2 * math.pi * percent;
 
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       startAngle,
       sweepAngle,
       false,
-      fillPaint,
+      arcPaint,
     );
   }
 
   @override
-  bool shouldRepaint(covariant _GaugePainter oldDelegate) {
-    return oldDelegate.percent != percent;
-  }
+  bool shouldRepaint(covariant _GaugePainter oldDelegate) =>
+      oldDelegate.percent != percent;
 }

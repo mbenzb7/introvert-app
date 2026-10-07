@@ -2,8 +2,6 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-/// จัดการการตั้งเวลาแจ้งเตือน "สายเรียกเข้าจำลอง"
-/// เมื่อผู้ใช้แตะแจ้งเตือน จะเปิดหน้าจอ FakeCallScreen ขึ้นมา
 class FakeCallService {
   FakeCallService._();
   static final FakeCallService instance = FakeCallService._();
@@ -11,7 +9,6 @@ class FakeCallService {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
-  /// เรียกครั้งเดียวตอนแอปเริ่มทำงาน (ใน main())
   Future<void> init({
     required void Function(String? payload) onNotificationTap,
   }) async {
@@ -30,13 +27,10 @@ class FakeCallService {
     final androidImpl = _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
 
-    // Android 13+ ต้องขอสิทธิ์แจ้งเตือนก่อนถึงจะยิงได้
     await androidImpl?.requestNotificationsPermission();
-    // ต้องใช้ exact alarm เพื่อให้เวลาที่ตั้งไว้ตรงเป๊ะ
     await androidImpl?.requestExactAlarmsPermission();
   }
 
-  /// ตั้งเวลาให้สายเรียกเข้าจำลองดังขึ้นหลังจาก [delay]
   Future<void> scheduleFakeCall({
     required Duration delay,
     required String callerName,
@@ -62,9 +56,6 @@ class FakeCallService {
       callerName,
       scheduledDate,
       details,
-      // alarmClock คือโหมดที่ Android รับประกันความแม่นยำสูงสุด
-      // (เหมือนตั้งนาฬิกาปลุก) ต่างจาก exactAllowWhileIdle ที่บางเครื่อง/
-      // บาง emulator อาจหน่วงหรือไม่ยิงเลยถ้าดีเลย์สั้นมาก
       androidScheduleMode: AndroidScheduleMode.alarmClock,
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,

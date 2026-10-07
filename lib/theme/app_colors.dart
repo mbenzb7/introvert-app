@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// โทนสีของแอป — ยึดตาม token system เดียวกับ mockup HTML
-/// เพื่อให้หน้าตาแอปตรงกับดีไซน์ที่ตกลงกันไว้
 class AppColors {
   AppColors._();
 

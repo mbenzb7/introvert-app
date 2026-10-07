@@ -1,103 +1,79 @@
-# วิธีใช้ไฟล์ชุดนี้
+# Introvert App — Starter Project
 
-1. สร้างโปรเจกต์ Flutter ใหม่ก่อน (ถ้ายังไม่ได้ทำ):
-   ```
-   flutter create introvert_app
-   cd introvert_app
-   ```
+## วิธีใช้งานไฟล์เหล่านี้
 
-2. เปิดไฟล์ `pubspec.yaml` ในโปรเจกต์ที่สร้างไว้ แล้วคัดลอกส่วน `dependencies:`
-   จากไฟล์ `pubspec.yaml` ในชุดนี้ไปวางทับ (เพิ่ม `google_fonts` และ `cupertino_icons`)
+1. คัดลอกไฟล์ทั้งหมดในโฟลเดอร์นี้ไปวางทับที่โปรเจกต์จริงของคุณที่ `D:\introvert_app`
+   (ทับไฟล์เดิมได้เลย โครงสร้างโฟลเดอร์ตรงกัน)
+2. รัน `flutter pub get`
+3. ตรวจสอบ `android/app/src/main/AndroidManifest.xml` และ
+   `android/app/build.gradle.kts` ตามหัวข้อด้านล่าง (ถ้ายังไม่ได้ทำ)
+4. รัน `flutter run`
 
-3. คัดลอกโฟลเดอร์ `lib/` ทั้งหมดจากชุดนี้ไปทับโฟลเดอร์ `lib/` ในโปรเจกต์ของคุณ
-   (จะได้ไฟล์: `main.dart`, `theme/app_colors.dart`, `theme/app_text_styles.dart`,
-   `widgets/energy_gauge.dart`, `screens/home_screen.dart`)
+## AndroidManifest.xml
 
-4. รันคำสั่งเพื่อโหลด package ที่เพิ่มเข้ามา:
-   ```
-   flutter pub get
-   ```
-
-5. รันแอป:
-   ```
-   flutter run
-   ```
-
-## โครงสร้างไฟล์
-
-```
-lib/
-  main.dart                    -> จุดเริ่มต้นแอป, ตั้ง theme
-  theme/
-    app_colors.dart            -> สีทั้งหมดของแอป (โทนเดียวกับ mockup)
-    app_text_styles.dart       -> ฟอนต์ Noto Serif Thai + IBM Plex Sans Thai
-  widgets/
-    energy_gauge.dart          -> วงกลม % พลังงานทางสังคม พร้อมแอนิเมชัน
-  screens/
-    home_screen.dart           -> หน้าแรกทั้งหมด ประกอบทุกส่วนเข้าด้วยกัน
-```
-
-## ตั้งค่าเพิ่มเติมสำหรับฟีเจอร์ Fake Call (สำคัญ ต้องทำก่อนรัน)
-
-### 1. AndroidManifest.xml
-
-เปิดไฟล์ `android/app/src/main/AndroidManifest.xml` ในโปรเจกต์ของคุณ
-(คนละไฟล์กับที่อยู่ในชุดนี้ — เป็นไฟล์ที่ `flutter create` สร้างไว้ให้อัตโนมัติ)
-
-เพิ่ม permission เหล่านี้ไว้**เหนือ**แท็ก `<application>`:
+ต้องมี permission เหล่านี้ **เหนือ** `<application>`:
 
 ```xml
-<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
-<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
-<uses-permission android:name="android.permission.VIBRATE"/>
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+<uses-permission android:name="android.permission.VIBRATE" />
 ```
 
-เพิ่ม receiver เหล่านี้ไว้**ข้างใน** `<application>...</application>` (ก่อนแท็กปิด):
+และต้องมี receiver เหล่านี้ **ภายใน** `<application>` (ไม่มีแล้วการตั้งเวลาโทรปลอมจะ
+เงียบเฉยๆ ไม่มี error แต่ก็ไม่ขึ้นแจ้งเตือนเลย):
 
 ```xml
-<receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
-<receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+<receiver android:exported="false"
+    android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+<receiver android:exported="false"
+    android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
     <intent-filter>
         <action android:name="android.intent.action.BOOT_COMPLETED"/>
         <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
-        <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+        <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
         <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
     </intent-filter>
 </receiver>
 ```
 
-ถ้าขาด receiver พวกนี้ การตั้งเวลาจะ "สำเร็จ" ในโค้ด (ไม่ error) แต่แจ้งเตือนจะไม่ยิงออกมาจริงเมื่อถึงเวลา
-
-### 2. build.gradle.kts (core library desugaring)
-
-เปิด `android/app/build.gradle.kts` ตรวจว่ามีส่วนนี้ในบล็อก `android { compileOptions { ... } }`:
+## android/app/build.gradle.kts (core library desugaring)
 
 ```kotlin
-compileOptions {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
-    isCoreLibraryDesugaringEnabled = true
+android {
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+        // ...sourceCompatibility / targetCompatibility ที่มีอยู่แล้ว
+    }
 }
-```
 
-และเพิ่มบล็อกนี้ต่อท้ายไฟล์ (นอก `android { }`):
-
-```kotlin
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 ```
 
+## ฟีเจอร์ที่ทำงานได้จริงแล้ว
+
+- **โทรปลอมทันที (Fake Call)**: ตั้งชื่อผู้โทรและเวลาก่อนสายเข้าได้ผ่านไอคอน
+  ฟันเฟืองที่มุมขวาของการ์ด (เลือก "ทันที" หรือ "กำหนดเอง" + ใส่จำนวนวินาที/นาทีเอง)
+  ใช้ `flutter_local_notifications` ตั้งแจ้งเตือนแบบ full-screen intent
+- **Social Energy Tracker**: ตอนนี้ใช้ข้อมูลจริงแล้ว ไม่ได้ hardcode อีกต่อไป
+  - เก็บข้อมูลด้วย `shared_preferences` (เครื่องของผู้ใช้เอง ไม่ต้องมี backend)
+  - กดปุ่ม "บันทึกว่าเพิ่งเข้าสังคมมา" ทุกครั้งที่ไปเข้าสังคม → พลังงานจะลดลงทีละ ~12%
+    และตัวนับ "ครั้งที่เข้าสังคมวันนี้" จะเพิ่มขึ้น
+  - "เวลาพักที่แนะนำ" คำนวณจากจำนวนครั้งที่เข้าสังคมวันนี้ (5 นาทีต่อครั้งแรก
+    เพิ่มทีละ 5 นาที สูงสุด 45 นาที)
+  - ข้อมูลรีเซ็ตเป็นพลังงานเต็ม (100%) อัตโนมัติทุกวันใหม่ (เทียบวันที่ปัจจุบัน)
+  - โค้ดหลักอยู่ที่ `lib/services/social_energy_service.dart`
+
 ## จุดที่ยังต้องต่อยอด
 
-- ปุ่ม "โทรปลอมทันที" ตั้งเวลาแจ้งเตือนจริงผ่าน `flutter_local_notifications`
-  โดยใช้โหมด `AndroidScheduleMode.alarmClock` (แม่นยำที่สุด มีไอคอนนาฬิกาเล็กๆ
-  ขึ้นในแถบสถานะช่วงที่ตั้งเวลาไว้) เมื่อแตะแจ้งเตือนจะเปิดหน้าจอ `FakeCallScreen`
-  ที่หน้าตาเหมือนสายเรียกเข้า ปุ่ม "ทันที" ตั้งไว้ที่ 5 วินาทีเพื่อให้ทดสอบเห็นผลเร็ว
-- ชื่อผู้โทร "แม่" ยัง hardcode ไว้ในโค้ด — ขั้นต่อไปควรให้ผู้ใช้ตั้งชื่อเองได้
-- ตัวเลข 58%, "3 ครั้ง", "20 นาที" เป็นข้อมูลตัวอย่างที่ hardcode ไว้
-  ขั้นต่อไปคือต่อกับ state จริงหรือ Firebase
-- เสียง ringtone ยังใช้เสียงแจ้งเตือนปกติของระบบ ยังไม่ใช่เสียงโทรศัพท์จริง
-  ถ้าต้องการเสียงเรียกเข้าแบบเฉพาะ ต้องเพิ่มไฟล์เสียงเข้า `android/app/src/main/res/raw/`
-  แล้วอ้างอิงใน `AndroidNotificationDetails(sound: ...)`
+- ปุ่ม "ปุ่มฉุกเฉิน" และ "หาเรื่องคุย" ใน `_buildToolGrid()` ยังเป็น UI เปล่าๆ
+  ยังไม่ผูก logic จริง
+- การ์ดบันทึกประจำวัน (`_buildJournalCard()`) ยังเป็น placeholder
+  ยังเขียน/บันทึกจริงไม่ได้ — แนะนำให้ใช้ `shared_preferences` แบบเดียวกับ
+  Social Energy Tracker หรือ `sqflite` ถ้าอยากเก็บประวัติหลายวัน
+- เสียงเรียกเข้ายังใช้เสียงแจ้งเตือนมาตรฐานของระบบ ยังไม่ได้ทำเสียงโทรศัพท์จริง
+- `AndroidScheduleMode.alarmClock` ถูกใช้เพื่อความแน่นอนของการแจ้งเตือน
+  (ผู้ใช้จะเห็นไอคอนนาฬิกาปลุกเล็กๆ ที่สถานะบาร์ ซึ่งเป็นพฤติกรรมปกติของโหมดนี้)
+- ยังไม่เชื่อม Firebase (วางแผนไว้สำหรับ sync ข้ามอุปกรณ์ในอนาคต)
