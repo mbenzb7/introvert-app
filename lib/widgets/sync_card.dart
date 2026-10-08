@@ -35,6 +35,7 @@ class _SyncCardState extends State<SyncCard> {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<User?>(
+      initialData: AuthService.instance.currentUser,
       stream: AuthService.instance.authStateChanges,
       builder: (context, snap) {
         final signedIn = snap.data != null;
@@ -44,8 +45,11 @@ class _SyncCardState extends State<SyncCard> {
             final syncing = st.state == SyncState.syncing;
             final last = st.lastAt ?? _lastAt;
             String sub;
+            final verified = AuthService.instance.isVerified;
             if (!signedIn) {
               sub = 'เข้าสู่ระบบเพื่อสำรองข้อมูลและใช้ต่อข้ามเครื่องได้';
+            } else if (!verified) {
+              sub = 'ยืนยันอีเมลก่อนจึงจะซิงค์ได้ (ดูการ์ดด้านบน)';
             } else if (syncing) {
               sub = 'กำลังซิงค์...';
             } else if (st.state == SyncState.error) {
@@ -92,7 +96,7 @@ class _SyncCardState extends State<SyncCard> {
                         ],
                       ),
                     ),
-                    if (signedIn) ...[
+                    if (signedIn && AuthService.instance.isVerified) ...[
                       const SizedBox(width: 8),
                       syncing
                           ? const SizedBox(

@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/theme_controller.dart';
+import 'auth_service.dart';
 
 enum SyncState { idle, syncing, ok, error }
 
@@ -118,6 +119,15 @@ class SyncService {
   Future<void> syncNow() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null || _running) return;
+    if (!user.emailVerified) {
+      // อาจเพิ่งกดลิงก์ยืนยันมา: ตรวจสถานะล่าสุดจากเซิร์ฟเวอร์ก่อน
+      final verified = await AuthService.instance.refreshVerified();
+      if (!verified) {
+        // ยังไม่ยืนยันอีเมล: ไม่ซิงค์ (ข้อมูลยังเก็บในเครื่องตามปกติ)
+        status.value = SyncStatus(SyncState.idle, lastAt: status.value.lastAt);
+        return;
+      }
+    }
     _running = true;
     _lastAttempt = DateTime.now();
     final prev = status.value;

@@ -14,6 +14,7 @@ import '../widgets/badges_card.dart';
 import '../widgets/energy_summary_card.dart';
 import '../widgets/personality_card.dart';
 import '../widgets/sync_card.dart';
+import '../widgets/verify_email_card.dart';
 import 'auth_screen.dart';
 import 'energy_settings_screen.dart';
 import 'theme_screen.dart';
@@ -113,6 +114,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         padding: const EdgeInsets.fromLTRB(22, 8, 22, 28),
         children: [
           const _AccountCard(),
+          const VerifyEmailCard(),
           const SizedBox(height: 14),
           const PersonalityCard(),
           _heading('Badge'),
@@ -159,6 +161,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           _heading('เกี่ยวกับแอป'),
           _aboutCard(),
           StreamBuilder<User?>(
+            initialData: AuthService.instance.currentUser,
             stream: AuthService.instance.authStateChanges,
             builder: (context, snap) {
               if (snap.data == null) return const SizedBox.shrink();

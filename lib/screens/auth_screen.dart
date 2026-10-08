@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/app_messenger.dart';
 import '../services/auth_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
@@ -46,6 +47,15 @@ class _AuthScreenState extends State<AuthScreen> {
 
     if (!mounted) return;
     if (result.ok) {
+      if (_isRegisterMode) {
+        appMessengerKey.currentState
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(
+            duration: const Duration(seconds: 7),
+            content: Text(
+                'สมัครแล้ว ส่งลิงก์ยืนยันไปที่ $email แล้ว ตรวจกล่องจดหมาย (รวมถึงสแปม) แล้วกดลิงก์เพื่อยืนยัน'),
+          ));
+      }
       Navigator.of(context).pop();
       return;
     }

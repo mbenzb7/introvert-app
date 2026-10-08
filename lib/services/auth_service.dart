@@ -12,15 +12,54 @@ class AuthService {
   /// stream ที่แจ้งเตือนทุกครั้งที่สถานะล็อกอินเปลี่ยน (login/logout)
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
+  /// อีเมลของบัญชีที่ล็อกอินอยู่ยืนยันแล้วหรือยัง
+  bool get isVerified => _auth.currentUser?.emailVerified ?? false;
+
+  /// ส่งลิงก์ยืนยันอีเมลไปที่กล่องจดหมายของผู้ใช้
+  Future<AuthResult> sendVerificationEmail() async {
+    final user = _auth.currentUser;
+    if (user == null) return AuthResult.failure('ยังไม่ได้เข้าสู่ระบบ');
+    try {
+      await user.sendEmailVerification();
+      return AuthResult.success();
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'too-many-requests') {
+        return AuthResult.failure('ขอลิงก์บ่อยเกินไป รอสักครู่แล้วลองใหม่');
+      }
+      return AuthResult.failure(_messageFor(e.code));
+    } catch (_) {
+      return AuthResult.failure('ส่งอีเมลไม่สำเร็จ ลองใหม่อีกครั้ง');
+    }
+  }
+
+  /// ดึงสถานะล่าสุดจากเซิร์ฟเวอร์ (หลังผู้ใช้กดลิงก์ในอีเมล) คืน true ถ้ายืนยันแล้ว
+  Future<bool> refreshVerified() async {
+    final user = _auth.currentUser;
+    if (user == null) return false;
+    try {
+      await user.reload();
+      final verified = _auth.currentUser?.emailVerified ?? false;
+      if (verified) {
+        await _auth.currentUser?.getIdToken(true); // ให้ token ใหม่มีสถานะ email_verified
+      }
+    } catch (_) {}
+    return _auth.currentUser?.emailVerified ?? false;
+  }
+
   Future<AuthResult> register({
     required String email,
     required String password,
   }) async {
     try {
-      await _auth.createUserWithEmailAndPassword(
+      final cred = await _auth.createUserWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
+      try {
+        await cred.user?.sendEmailVerification();
+      } catch (_) {
+        // ส่งไม่สำเร็จไม่เป็นไร ผู้ใช้กดขอส่งใหม่ได้ในหน้าโปรไฟล์
+      }
       return AuthResult.success();
     } on FirebaseAuthException catch (e) {
       return AuthResult.failure(_messageFor(e.code));
