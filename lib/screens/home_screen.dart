@@ -12,6 +12,7 @@ import 'journal_history_screen.dart';
 import 'articles_screen.dart';
 import 'profile_screen.dart';
 import 'tools_screen.dart';
+import '../services/fake_call_settings_service.dart';
 import '../widgets/check_in_card.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -48,10 +49,45 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _callerNameController.addListener(() => setState(() {}));
-    _customAmountController.addListener(() => setState(() {}));
+    _callerNameController.addListener(() {
+      setState(() {});
+      _saveFakeCallSettings();
+    });
+    _customAmountController.addListener(() {
+      setState(() {});
+      _saveFakeCallSettings();
+    });
+    _loadFakeCallSettings();
     _loadEnergyState();
     _loadTodayJournal();
+  }
+
+  // ---------------- โทรปลอม: จำค่าที่ตั้งไว้ ----------------
+  bool _fakeCallSettingsLoaded = false;
+
+  Future<void> _loadFakeCallSettings() async {
+    final saved = await FakeCallSettingsService.instance.load();
+    if (!mounted) return;
+    setState(() {
+      _timeMode = saved.timeMode;
+      _customUnit = saved.customUnit;
+      _callerNameController.text = saved.callerName;
+      _customAmountController.text = saved.customAmount;
+      _fakeCallSettingsLoaded = true;
+    });
+  }
+
+  /// บันทึกทุกครั้งที่ค่าเปลี่ยน (ไม่บันทึกระหว่างกำลังโหลดค่าเดิม)
+  void _saveFakeCallSettings() {
+    if (!_fakeCallSettingsLoaded) return;
+    FakeCallSettingsService.instance.save(
+      FakeCallSettings(
+        callerName: _callerNameController.text,
+        timeMode: _timeMode,
+        customAmount: _customAmountController.text,
+        customUnit: _customUnit,
+      ),
+    );
   }
 
   Future<void> _loadTodayJournal() async {
@@ -434,6 +470,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           if (value == null) return;
                           setSheetState(() => _timeMode = value);
                           setState(() => _timeMode = value);
+                          _saveFakeCallSettings();
                         },
                       ),
                     ),
@@ -478,6 +515,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 if (value == null) return;
                                 setSheetState(() => _customUnit = value);
                                 setState(() => _customUnit = value);
+                                _saveFakeCallSettings();
                               },
                             ),
                           ),
