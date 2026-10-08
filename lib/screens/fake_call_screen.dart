@@ -1,5 +1,12 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
+
+/// สีหน้าจอโทรเข้าแบบโทรศัพท์ทั่วไป ไม่เปลี่ยนตามธีมของแอป
+const _kCallBg = Color(0xFF202124);
+const _kCallAvatar = Color(0xFF5F6368);
+const _kCallText = Colors.white;
+const _kCallTextMuted = Color(0xFFBDC1C6);
+const _kCallDecline = Color(0xFFEA4335);
+const _kCallAccept = Color(0xFF34A853);
 
 /// หน้าจอ "สายเรียกเข้า" ปลอม แสดงเต็มจอเมื่อผู้ใช้แตะการแจ้งเตือน
 class FakeCallScreen extends StatelessWidget {
@@ -10,7 +17,7 @@ class FakeCallScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.inkDeep,
+      backgroundColor: _kCallBg,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 48),
@@ -19,12 +26,12 @@ class FakeCallScreen extends StatelessWidget {
               const Spacer(flex: 2),
               CircleAvatar(
                 radius: 56,
-                backgroundColor: AppColors.inkDeep2,
+                backgroundColor: _kCallAvatar,
                 child: Text(
                   callerName.isNotEmpty ? callerName[0] : '?',
                   style: TextStyle(
                     fontSize: 42,
-                    color: AppColors.textOnDark,
+                    color: _kCallText,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -35,7 +42,7 @@ class FakeCallScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textOnDark,
+                  color: _kCallText,
                 ),
               ),
               const SizedBox(height: 8),
@@ -43,7 +50,7 @@ class FakeCallScreen extends StatelessWidget {
                 'กำลังโทรเข้า...',
                 style: TextStyle(
                   fontSize: 15,
-                  color: AppColors.textOnDarkMuted,
+                  color: _kCallTextMuted,
                 ),
               ),
               const Spacer(flex: 3),
@@ -52,12 +59,12 @@ class FakeCallScreen extends StatelessWidget {
                 children: [
                   _CallButton(
                     icon: Icons.call_end_rounded,
-                    color: AppColors.berry,
+                    color: _kCallDecline,
                     onTap: () => Navigator.of(context).maybePop(),
                   ),
                   _CallButton(
                     icon: Icons.call_rounded,
-                    color: const Color(0xFF3E9142),
+                    color: _kCallAccept,
                     onTap: () => Navigator.of(context).maybePop(),
                   ),
                 ],

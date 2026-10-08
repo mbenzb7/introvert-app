@@ -36,7 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String _timeMode = 'ทันที';
   final TextEditingController _customAmountController =
       TextEditingController(text: '15');
-  String _customUnit = 'นาที'; // 'วินาที' หรือ 'นาที'
+  String _customUnit = 'วินาที'; // 'วินาที' หรือ 'นาที'
 
   // ---------------- Social Energy Tracker (ข้อมูลจริง) ----------------
   SocialEnergyState? _energyState;
@@ -172,7 +172,11 @@ class _HomeScreenState extends State<HomeScreen> {
             const CheckInCard(),
             _buildSectionHeading('ต้องออกจากสถานการณ์นี้เดี๋ยวนี้'),
             _buildEscapeCard(context),
-            _buildSectionHeading('เครื่องมือช่วยเหลือ', actionLabel: 'ดูทั้งหมด'),
+            _buildSectionHeading(
+              'เครื่องมือช่วยเหลือ',
+              actionLabel: 'ดูทั้งหมด',
+              onAction: () => setState(() => _navIndex = 1),
+            ),
             _buildToolGrid(),
             _buildSectionHeading('บันทึกวันนี้'),
             _buildJournalCard(),
@@ -316,7 +320,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ---------------- Section heading ----------------
-  Widget _buildSectionHeading(String title, {String? actionLabel}) {
+  Widget _buildSectionHeading(String title,
+      {String? actionLabel, VoidCallback? onAction}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -324,9 +329,16 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Text(title, style: AppTextStyles.sectionHeading),
           if (actionLabel != null)
-            Text(
-              actionLabel,
-              style: TextStyle(color: AppColors.slate, fontSize: 12),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onAction,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+                child: Text(
+                  actionLabel,
+                  style: TextStyle(color: AppColors.slate, fontSize: 12),
+                ),
+              ),
             ),
         ],
       ),

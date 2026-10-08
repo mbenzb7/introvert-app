@@ -18,7 +18,7 @@ class FakeCallSettings {
     callerName: 'แม่',
     timeMode: 'ทันที',
     customAmount: '15',
-    customUnit: 'นาที',
+    customUnit: 'วินาที',
   );
 }
 
