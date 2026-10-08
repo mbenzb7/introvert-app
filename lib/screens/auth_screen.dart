@@ -65,6 +65,23 @@ class _AuthScreenState extends State<AuthScreen> {
     });
   }
 
+  Future<void> _google() async {
+    setState(() {
+      _isLoading = true;
+      _errorText = null;
+    });
+    final result = await AuthService.instance.signInWithGoogle();
+    if (!mounted) return;
+    if (result.ok) {
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() {
+      _isLoading = false;
+      _errorText = result.isCancelled ? null : result.error;
+    });
+  }
+
   InputDecoration _decoration(String label, {Widget? suffix}) {
     return InputDecoration(
       labelText: label,
@@ -154,6 +171,53 @@ class _AuthScreenState extends State<AuthScreen> {
                         ),
                       )
                     : Text(_isRegisterMode ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(child: Divider(color: AppColors.paperSoft)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text('หรือ', style: AppTextStyles.body),
+                ),
+                Expanded(child: Divider(color: AppColors.paperSoft)),
+              ],
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 48,
+              child: OutlinedButton(
+                onPressed: _isLoading ? null : _google,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.textStrong,
+                  backgroundColor: AppColors.card,
+                  side: BorderSide(color: AppColors.paperSoft),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 22,
+                      height: 22,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.slateSoft),
+                      ),
+                      child: Text('G',
+                          style: AppTextStyles.body.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textStrong,
+                              height: 1.1)),
+                    ),
+                    const SizedBox(width: 10),
+                    const Text('ต่อด้วย Google'),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 12),

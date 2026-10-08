@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
@@ -25,7 +26,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _navIndex = 0;
+  // ยังไม่ได้เข้าสู่ระบบ: เปิดแท็บโปรไฟล์ (3) ก่อน ถ้าเข้าสู่ระบบแล้วเปิดหน้าแรก (0)
+  int _navIndex = FirebaseAuth.instance.currentUser == null ? 3 : 0;
 
   final TextEditingController _callerNameController =
       TextEditingController(text: 'แม่');

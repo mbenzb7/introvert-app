@@ -1,4 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/services.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 /// ครอบ FirebaseAuth ให้ใช้งานง่าย + แปล error message เป็นภาษาไทย
 class AuthService {
@@ -46,6 +48,37 @@ class AuthService {
     return _auth.currentUser?.emailVerified ?? false;
   }
 
+  /// เข้าสู่ระบบ/สมัครด้วยบัญชี Google (บัญชีใหม่จะถูกสร้างให้อัตโนมัติ)
+  /// คืน [AuthResult.cancelled] ถ้าผู้ใช้ปิดหน้าต่างเลือกบัญชีเอง
+  Future<AuthResult> signInWithGoogle() async {
+    try {
+      final googleUser = await GoogleSignIn().signIn();
+      if (googleUser == null) return AuthResult.cancelled();
+      final googleAuth = await googleUser.authentication;
+      final credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+      await _auth.signInWithCredential(credential);
+      return AuthResult.success();
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'account-exists-with-different-credential') {
+        return AuthResult.failure(
+            'อีเมลนี้สมัครด้วยรหัสผ่านไว้แล้ว ให้เข้าสู่ระบบด้วยอีเมลและรหัสผ่านแทน');
+      }
+      return AuthResult.failure(_messageFor(e.code));
+    } on PlatformException catch (e) {
+      if (e.code == 'network_error') {
+        return AuthResult.failure('เชื่อมต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง');
+      }
+      // sign_in_failed มักเกิดจากยังไม่ได้ใส่ SHA-1 ใน Firebase หรือ google-services.json เก่า
+      return AuthResult.failure(
+          'เข้าสู่ระบบด้วย Google ไม่สำเร็จ (${e.code}) ตรวจการตั้งค่า SHA-1 ใน Firebase');
+    } catch (_) {
+      return AuthResult.failure('เกิดข้อผิดพลาด ลองใหม่อีกครั้ง');
+    }
+  }
+
   Future<AuthResult> register({
     required String email,
     required String password,
@@ -85,7 +118,12 @@ class AuthService {
     }
   }
 
-  Future<void> signOut() => _auth.signOut();
+  Future<void> signOut() async {
+    try {
+      await GoogleSignIn().signOut(); // ให้ครั้งหน้าเลือกบัญชี Google ได้ใหม่
+    } catch (_) {}
+    await _auth.signOut();
+  }
 
   String _messageFor(String code) {
     switch (code) {
@@ -114,8 +152,12 @@ class AuthResult {
   final bool ok;
   final String? error;
 
-  AuthResult._(this.ok, this.error);
+  /// ผู้ใช้ยกเลิกเอง (ไม่ใช่ error)
+  final bool isCancelled;
+
+  AuthResult._(this.ok, this.error, {this.isCancelled = false});
 
   factory AuthResult.success() => AuthResult._(true, null);
   factory AuthResult.failure(String message) => AuthResult._(false, message);
+  factory AuthResult.cancelled() => AuthResult._(false, null, isCancelled: true);
 }
