@@ -1,18 +1,27 @@
 # Introverter
 
+แอป Flutter (Android) สำหรับคน introvert: โทรปลอมเพื่อขอตัวออกจากสถานการณ์, ติดตามพลังงานทางสังคม,
+ปุ่มฉุกเฉิน, บันทึกประจำวัน, บทความ, Badge, ธีมสี และซิงค์ข้อมูลกับบัญชี
+
 > ชื่อที่ผู้ใช้เห็นคือ **Introverter** ส่วน id ภายในยังเป็น `introvert_app`
 > (ชื่อแพ็กเกจ `pubspec.yaml`, `applicationId` = `com.example.introvert_app`)
 
-## วิธีใช้งานไฟล์เหล่านี้
+## เริ่มต้นใช้งาน
 
-1. คัดลอกไฟล์ทั้งหมดในโฟลเดอร์นี้ไปวางทับที่โปรเจกต์จริงของคุณที่ `D:\introvert_app`
-   (ทับไฟล์เดิมได้เลย โครงสร้างโฟลเดอร์ตรงกัน)
-2. รัน `flutter pub get`
-3. ตรวจสอบ `android/app/src/main/AndroidManifest.xml` และ
-   `android/app/build.gradle.kts` ตามหัวข้อด้านล่าง (ถ้ายังไม่ได้ทำ)
-4. รัน `flutter run`
+```powershell
+flutter pub get
+flutter run
+```
 
-## AndroidManifest.xml
+- ใช้เครื่องมือฟรีทั้งหมด (Firebase แผน Spark)
+- เปลี่ยนไฟล์ native/`pubspec.yaml` ต้องรันใหม่ทั้งหมด ส่วนโค้ด Dart ใช้ Hot Reload (`r`) / Hot Restart (`R`)
+- ตั้งค่า Firebase แล้ว (`lib/firebase_options.dart`, `android/app/google-services.json`)
+  ถ้าเปลี่ยนเครื่อง build ต้องเพิ่ม SHA-1/SHA-256 ของเครื่องนั้นใน Firebase แล้วโหลด `google-services.json` ใหม่
+  (ดู SHA ด้วย `keytool -list -v -keystore %USERPROFILE%\.android\debug.keystore -alias androiddebugkey -storepass android`)
+
+# การตั้งค่า Android (ตรวจสอบเมื่อสร้างโปรเจกต์ใหม่)
+
+### AndroidManifest.xml
 
 ต้องมี permission เหล่านี้ **เหนือ** `<application>`:
 
@@ -40,7 +49,7 @@
 </receiver>
 ```
 
-## android/app/build.gradle.kts (core library desugaring)
+### android/app/build.gradle.kts (core library desugaring)
 
 ```kotlin
 android {
@@ -55,7 +64,7 @@ dependencies {
 }
 ```
 
-## android/gradle.properties (แก้ bug ของ Kotlin daemon)
+### android/gradle.properties (แก้ bug ของ Kotlin daemon)
 
 ถ้าเจอ error แบบ `Could not close incremental caches ... is already registered`
 ตอน build ให้เพิ่มบรรทัดเหล่านี้ใน `android/gradle.properties`:
@@ -68,75 +77,68 @@ org.gradle.parallel=false
 
 (เป็น known bug ของ Kotlin Build Tools API daemon ไม่เกี่ยวกับโค้ดของเรา)
 
-## ฟีเจอร์ที่ทำงานได้จริงแล้ว
+## ฟีเจอร์
 
-- **โทรปลอมทันที (Fake Call)**: ตั้งชื่อผู้โทรและเวลาก่อนสายเข้าได้ผ่านไอคอน
-  ฟันเฟืองที่มุมขวาของการ์ด (เลือก "ทันที" หรือ "กำหนดเอง" + ใส่จำนวนวินาที/นาทีเอง)
-  ใช้ `flutter_local_notifications` ตั้งแจ้งเตือนแบบ full-screen intent
-  ตั้งค่าได้ที่แท็บเครื่องมือ ("ตั้งค่าโทรปลอม") และระบบจำค่าที่ตั้งไว้แม้ปิดแอป (`lib/services/fake_call_settings_service.dart`)
-  ส่วนหน้าแรกมีแค่ปุ่มกดโทร
-- **Social Energy Tracker**: ใช้ข้อมูลจริง ไม่ได้ hardcode
-  - เก็บข้อมูลด้วย `shared_preferences` (เครื่องของผู้ใช้เอง ไม่ต้องมี backend)
-  - กดปุ่ม "บันทึกว่าเพิ่งเข้าสังคมมา" ทุกครั้งที่ไปเข้าสังคม → พลังงานจะลดลงทีละ ~12%
-    (เหลือ 0% ได้จริงถ้ากดครบ) และตัวนับ "ครั้งที่เข้าสังคมวันนี้" จะเพิ่มขึ้น
-  - "เวลาพักที่แนะนำ" คำนวณจากจำนวนครั้งที่เข้าสังคมวันนี้ (5 นาทีต่อครั้งแรก
-    เพิ่มทีละ 5 นาที สูงสุด 45 นาที)
-  - ข้อความสถานะจะเตือนแรงขึ้นเรื่อยๆ และเมื่อพลังงานหมด (0%) จะขึ้นข้อความ
-    เร่งด่วน "พลังงานหมดแล้ว รีบกลับไปอยู่ใน safe zone ด่วนๆ"
-  - ข้อมูลรีเซ็ตเป็นพลังงานเต็ม (100%) อัตโนมัติทุกวันใหม่ (เทียบวันที่ปัจจุบัน)
-  - โค้ดหลักอยู่ที่ `lib/services/social_energy_service.dart`
-- **หาเรื่องคุย (Conversation Starter)**: สุ่มคำถามเปิดบทสนทนาเป็นภาษาไทย
-  แยกตามหมวด (ทั่วไป / เพื่อนใหม่ / ที่ทำงาน / งานสังคม-ปาร์ตี้) เลือกหมวดผ่าน
-  chip แล้วกด "สุ่มหัวข้อใหม่" ได้เรื่อยๆ — ไม่ใช้ AI/API ใดๆ เป็น static list
-  ทั้งหมด (โค้ดอยู่ที่ `lib/data/conversation_starters.dart`)
-  - มีเมธอด `customStarters(topic)` เตรียมไว้สำหรับฟีเจอร์ "ใส่หัวข้อ custom เอง"
-    ใน version Pro ในอนาคต แต่ยังไม่ได้ผูกกับ UI ตอนนี้
-- **ปุ่มฉุกเฉิน (Panic Button)**: แบบฝึกหายใจ 2 จังหวะ (หายใจเข้า 4 วิ / หายใจออก 4 วิ)
-  วนลูปพร้อมวงกลม animation ขยาย-หด ด้านล่างมีข้อความ "ขอตัว" แบบสุภาพให้สุ่มใหม่
-  หรือกด "คัดลอก" ไปวางในแชทได้ทันที (โค้ดอยู่ที่ `lib/screens/panic_screen.dart`,
-  `lib/data/panic_excuses.dart`)
-- **บันทึกประจำวัน (Journal)**: พิมพ์บันทึกของวันนี้ได้จากหน้าแรกโดยตรง กด "บันทึก"
-  แล้วเก็บด้วย `shared_preferences` ต่อวัน ดูประวัติย้อนหลังทั้งหมดได้จากลิงก์
-  "ดูบันทึกย้อนหลัง" (โค้ดอยู่ที่ `lib/services/journal_service.dart`,
-  `lib/screens/journal_history_screen.dart`)
-- **บทความ (Articles / wellness content)**: บทความสั้นๆ ภาษาไทย 6 เรื่อง
-  เกี่ยวกับการดูแลตัวเองสำหรับคน introvert (เช่น social battery, การปฏิเสธ,
-  เวลาอยู่คนเดียว) กดจากแท็บ "บทความ" ที่ bottom nav เข้าไปดูรายละเอียดได้
-  เป็น static content ในแอป ยังไม่มี backend/CMS (โค้ดอยู่ที่
-  `lib/data/articles.dart`, `lib/screens/articles_screen.dart`,
-  `lib/screens/article_detail_screen.dart`)
+**หน้าแรก**
+- **Social Energy Tracker**: กด "บันทึกว่าเพิ่งเข้าสังคมมา" พลังงานลดลงตามที่ตั้งไว้ (ค่าเริ่มต้น ~12% ต่อครั้ง)
+  คำนวณเวลาพักแนะนำ รีเซ็ตเต็มทุกวันใหม่ ปรับค่าได้ที่โปรไฟล์ → ตั้งค่าพลังงานทางสังคม
+  (`lib/services/social_energy_service.dart`)
+- **เช็คอินรายวัน**: ได้คะแนนตามจำนวนวันต่อเนื่อง (สูงสุด 5 คะแนน/วัน) (`lib/services/check_in_service.dart`)
+- **โทรปลอม (Fake Call)**: ตั้งชื่อผู้โทรและเวลาก่อนสายเข้า (ทันที หรือกำหนดเอง หน่วยวินาที/นาที ค่าเริ่มต้นเป็นวินาที)
+  ใช้ `flutter_local_notifications` แบบ full-screen intent หน้าโทรเข้าใช้สีคงที่แบบโทรศัพท์ทั่วไป ไม่เปลี่ยนตามธีม
+  จำการตั้งค่าไว้แม้ปิดแอป (`lib/services/fake_call_settings_service.dart`, `lib/screens/fake_call_screen.dart`)
+- **บันทึกประจำวัน (Journal)**: เขียนจากหน้าแรก ดูย้อนหลังได้ (`lib/services/journal_service.dart`)
+- ลิงก์ "ดูทั้งหมด" ของเครื่องมือช่วยเหลือพาไปแท็บเครื่องมือ
 
-## Login (Firebase Auth)
+**แท็บเครื่องมือ**
+- โทรปลอม + ตั้งค่า, ปุ่มฉุกเฉิน, หาเรื่องคุย, แบบทดสอบ Introvert–Extrovert (`lib/screens/tools_screen.dart`)
+- **ปุ่มฉุกเฉิน (Panic)**: ฝึกหายใจ 4-4 พร้อม animation และประโยค "ขอตัว" สุภาพให้สุ่ม/คัดลอก
+- **หาเรื่องคุย**: สุ่มคำถามเปิดบทสนทนาภาษาไทยแยกหมวด (static list ไม่ใช้ AI/API)
+- **แบบทดสอบ**: 12 ข้อ ได้ผลเป็น % Introvert (ทำซ้ำได้ทุก 30 วัน) ข้อคำถามเขียนเองไม่ใช่ MBTI® ทางการ
 
-ตั้งค่า Firebase เรียบร้อยแล้ว (`lib/firebase_options.dart`, `android/app/google-services.json`
-สร้างด้วย `flutterfire configure`) รองรับสมัคร/เข้าสู่ระบบด้วย Email/Password
-(`lib/services/auth_service.dart`, `lib/screens/auth_screen.dart`)
-ส่วน Google Sign-In ยังไม่ได้ทำ (ต้องเพิ่ม SHA-1 fingerprint ใน Firebase project)
+**แท็บบทความ**
+- บทความสั้นภาษาไทย 27 เรื่อง 4 หมวด (ทำความเข้าใจตัวเอง / ทักษะสังคม / การทำงาน / ดูแลตัวเอง)
+  กริด 2 คอลัมน์ มีตัวกรองตามหมวด สีการ์ดตามธีม (`lib/data/articles.dart`)
+  เพิ่มบทความได้โดยเพิ่ม `Article(...)` ใน list `Articles.all` (id ต้องไม่ซ้ำ)
 
-- **เช็คอินรายวัน**: การ์ดบนหน้าแรก ได้คะแนนตามจำนวนวันต่อเนื่อง (วัน 1-10 = 1 คะแนน,
-  11-20 = 2 ... สูงสุด 5 คะแนน/วัน) ปรับกติกาที่ `lib/services/check_in_service.dart`
-  (คะแนนไว้แลก Wallpaper/Theme ในอนาคต — ตอนนี้เก็บในเครื่องอย่างเดียว)
-  ตอนรันแบบ debug กดค้างที่หัวข้อ "เช็คอินรายวัน" เพื่อรีเซ็ตข้อมูลทดสอบได้
-- **แท็บโปรไฟล์**: สรุปการเข้าสังคมย้อนหลัง (7 วัน/30 วัน/12 เดือน, กราฟแท่ง, วันที่เยอะสุด),
-  สถิติ Journal (จำนวน/streak) และจำนวนครั้งที่ใช้ปุ่มฉุกเฉิน, ตั้งค่าพลังงานทางสังคม
-  (% ที่ลดต่อครั้ง, เวลาพักแนะนำ), ส่งออก (คัดลอกเป็นข้อความ)/ลบบันทึกประจำวัน, About
-  - ประวัติการเข้าสังคมและสถิติปุ่มฉุกเฉิน **เริ่มเก็บตั้งแต่เวอร์ชันนี้** ข้อมูลก่อนหน้านั้นไม่มีประวัติ
-  - เลขเวอร์ชันในหน้า About อยู่ที่ `lib/constants/app_info.dart` (แก้ให้ตรงกับ `pubspec.yaml`)
-- **บทความ**: แสดงเป็นกริด 2 คอลัมน์สูงเท่ากัน มีตัวกรองตามหมวด และเป็นแท็บจริงที่ยังเห็นแถบเมนูล่าง
+**แท็บโปรไฟล์**
+- บัญชี: สมัคร/เข้าสู่ระบบด้วย **อีเมล+รหัสผ่าน** (ต้องยืนยันอีเมลผ่านลิงก์ ตรวจสถานะอัตโนมัติ) และ **Google Sign-In**
+  ถ้ายังไม่ได้ล็อกอิน แอปจะเปิดแท็บโปรไฟล์เป็นแท็บแรก ปุ่มออกจากระบบอยู่ล่างสุดของหน้า
+  (`lib/services/auth_service.dart`, `lib/screens/auth_screen.dart`)
+- บุคลิกภาพล่าสุด, รูปโปรไฟล์ (เก็บในเครื่อง), สรุปการเข้าสังคมย้อนหลัง (7 วัน/30 วัน/12 เดือน), สถิติ Journal และการใช้ปุ่มฉุกเฉิน
+- **Badge**: ราว 70 เหรียญ ตามเช็คอินต่อเนื่อง, ผลทดสอบ, ปุ่มฉุกเฉิน, โทรปลอม, วันพลังงานเกิน 70%, วันที่เขียนบันทึก,
+  จำนวนแบบทดสอบ และบทความที่อ่านไม่ซ้ำ ได้คะแนนโบนัสเมื่อปลดล็อก (`lib/services/badge_service.dart`, `lib/screens/badges_screen.dart`)
+- **ธีม**: โหมดมืด/สว่าง และธีมสี 11 ธีม (ฟรี 3 ธีม: โมโน นัวร์, โรส ควอตซ์, เอเมอรัลด์ มิสต์) ตอนนี้ตั้ง
+  `ThemeController.unlockAllForTesting` ไว้สำหรับทดลอง (`lib/theme/`, `lib/screens/theme_screen.dart`)
+- **ซิงค์กับบัญชี**: ข้อมูลหลักและบันทึกประจำวันซิงค์ผ่าน Cloud Firestore (merge 3 ทาง) ซิงค์เมื่อพับแอป/กลับเข้าแอป
+  ต้องยืนยันอีเมลแล้วจึงซิงค์ได้ (`lib/services/sync_service.dart`)
+- ตั้งค่า, ส่งออก (คัดลอกข้อความ) / ลบบันทึก, About (เวอร์ชันแก้ที่ `lib/constants/app_info.dart` ให้ตรง `pubspec.yaml`)
 
-- **แท็บเครื่องมือ**: รวมโทรปลอม, ปุ่มฉุกเฉิน, หาเรื่องคุย และแบบทดสอบ Introvert–Extrovert (`lib/screens/tools_screen.dart`)
-- **แบบทดสอบ Introvert–Extrovert**: 12 ข้อ (เขียนข้อคำถามเอง ไม่ใช่ข้อสอบ MBTI® ทางการ) ได้ผลเป็น % Introvert
-  พร้อมข้อความ 3 แบบ (Introvert / Ambivert / ค่อนไปทาง Extrovert) และแสดงผลล่าสุดในหน้าโปรไฟล์
-  (`lib/data/personality_quiz.dart`, `lib/screens/personality_quiz_screen.dart`, `lib/widgets/personality_card.dart`)
-- **รูปโปรไฟล์**: เลือกจากแกลเลอรี/ถ่ายรูป เก็บในเครื่อง (ใช้ `image_picker`, `path_provider`)
+## โครงสร้างโปรเจกต์
 
-## จุดที่ยังต้องต่อยอด
+| โฟลเดอร์ | เนื้อหา |
+|---|---|
+| `lib/screens/` | หน้าจอทั้งหมด |
+| `lib/widgets/` | การ์ด/คอมโพเนนต์ที่ใช้ซ้ำ |
+| `lib/services/` | ตรรกะ, เก็บข้อมูล (shared_preferences), auth, sync, badge |
+| `lib/data/` | ข้อมูล static: บทความ, แบบทดสอบ, หัวข้อคุย, ประโยคขอตัว |
+| `lib/theme/` | พาเลตสี, ธีม, ตัวควบคุมธีม |
+| `tool/` | สคริปต์ช่วย (สร้างไอคอน/splash ฯลฯ) |
 
-- ระบบแลก Wallpaper/Theme ด้วยคะแนนเช็คอิน และ sync คะแนน/ข้อมูลกับบัญชี (Firebase)
-- Conversation Starter แบบใส่หัวข้อ custom เอง (เช่น "เรื่องถ่ายภาพฟิล์ม")
-  วางแผนไว้สำหรับ version Pro — backend (template) เตรียมไว้แล้วแต่ยังไม่ผูก UI
-- เสียงเรียกเข้ายังใช้เสียงแจ้งเตือนมาตรฐานของระบบ ยังไม่ได้ทำเสียงโทรศัพท์จริง
-- `AndroidScheduleMode.alarmClock` ถูกใช้เพื่อความแน่นอนของการแจ้งเตือน
-  (ผู้ใช้จะเห็นไอคอนนาฬิกาปลุกเล็กๆ ที่สถานะบาร์ ซึ่งเป็นพฤติกรรมปกติของโหมดนี้)
-- ยังไม่เชื่อม Firebase (วางแผนไว้สำหรับ sync ข้ามอุปกรณ์ในอนาคต)
-- ข้อมูลทั้งหมด (Journal, พลังงาน, คะแนนเช็คอิน) เก็บเป็น local-only ยังไม่มีการ sync/backup
+## ข้อจำกัดที่ทราบ
+
+- รูปโปรไฟล์ไม่ซิงค์ (Firebase Storage ต้องใช้แผนเสียเงิน)
+- ไม่มีล็อกอินด้วยเบอร์โทร (SMS ต้องใช้ Firebase แผน Blaze) และยืนยันอีเมลเป็นลิงก์ ไม่ใช่ OTP
+- ข้อมูลประวัติก่อนมีฟีเจอร์นั้นๆ ไม่ถูกย้อนนับ (เช่น Badge, ประวัติการเข้าสังคม)
+- ไอคอนแอปและ splash ของ Android ใช้สีคงที่ ไม่เปลี่ยนตามธีม
+- เสียงเรียกเข้าโทรปลอมใช้เสียงแจ้งเตือนมาตรฐานของระบบ
+- `AndroidScheduleMode.alarmClock` ทำให้เห็นไอคอนนาฬิกาปลุกที่สถานะบาร์ (พฤติกรรมปกติ)
+- โมดูล Virtual Room ถูกถอดออกจาก UI (ไฟล์ `room_*` ยังอยู่ ไม่ได้ใช้งาน)
+
+## ที่ยังต้องต่อยอด
+
+- เตรียมปล่อยแอป: เปลี่ยน `com.example.*` เป็น id จริง, ตั้งค่า signing, เพิ่ม SHA ของ release ใน Firebase
+- แลกคะแนนเช็คอินกับธีม/วอลเปเปอร์ (ตอนนี้ปลดล็อกธีมทั้งหมดเพื่อทดสอบ)
+- Conversation Starter แบบใส่หัวข้อเอง (เวอร์ชัน Pro)
+- เพิ่มบทความ (Badge ระดับสูงต้องใช้บทความมากกว่าที่มี)
+
