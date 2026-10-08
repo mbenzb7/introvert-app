@@ -13,6 +13,7 @@ import '../theme/app_text_styles.dart';
 import '../widgets/badges_card.dart';
 import '../widgets/energy_summary_card.dart';
 import '../widgets/personality_card.dart';
+import '../widgets/sync_card.dart';
 import 'auth_screen.dart';
 import 'energy_settings_screen.dart';
 import 'theme_screen.dart';
@@ -139,6 +140,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           _heading('ข้อมูลของฉัน'),
+          const SyncCard(),
+          const SizedBox(height: 10),
           _actionCard(
             icon: Icons.ios_share_rounded,
             title: 'ส่งออกบันทึกประจำวัน',

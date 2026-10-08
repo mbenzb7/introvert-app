@@ -64,6 +64,12 @@ class ThemeController extends ChangeNotifier {
     _themeId = AppThemes.exists(saved) ? saved : AppThemes.defaultId;
   }
 
+  /// โหลดค่าจากเครื่องใหม่แล้วแจ้งให้แอปวาดใหม่ (ใช้หลังซิงค์ข้อมูลจากบัญชี)
+  Future<void> reload() async {
+    await load();
+    notifyListeners();
+  }
+
   Future<void> setMode(ThemeMode m) async {
     _mode = m;
     final prefs = await SharedPreferences.getInstance();

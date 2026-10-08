@@ -7,6 +7,7 @@ import 'screens/home_screen.dart';
 import 'screens/fake_call_screen.dart';
 import 'services/fake_call_service.dart';
 import 'services/app_messenger.dart';
+import 'services/sync_service.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 
@@ -48,6 +49,7 @@ class _IntrovertAppState extends State<IntrovertApp>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _theme.addListener(_onThemeChanged);
+    SyncService.instance.start();
   }
 
   @override
@@ -59,6 +61,16 @@ class _IntrovertAppState extends State<IntrovertApp>
 
   @override
   void didChangePlatformBrightness() => _theme.refreshFromSystem();
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // กลับเข้าแอป: ดึงข้อมูลล่าสุด / ออกจากแอป: ส่งการเปลี่ยนแปลงขึ้น cloud
+    if (state == AppLifecycleState.paused) {
+      SyncService.instance.syncNow();
+    } else if (state == AppLifecycleState.resumed) {
+      SyncService.instance.syncIfDue();
+    }
+  }
 
   /// สีทั้งแอปอ่านจาก AppColors (ไม่ได้ผูกกับ Theme.of) จึงต้องสั่งให้ทุก widget
   /// สร้างใหม่หลังสลับธีม
