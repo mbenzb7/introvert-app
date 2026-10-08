@@ -11,6 +11,8 @@ import '../services/journal_service.dart';
 import 'journal_history_screen.dart';
 import 'articles_screen.dart';
 import 'profile_screen.dart';
+import 'tools_screen.dart';
+import '../widgets/check_in_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -110,12 +112,23 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.paper,
-      body: SafeArea(
+      body: _navIndex == 3
+          ? const ProfileScreen()
+          : _navIndex == 2
+              ? const ArticlesScreen()
+              : _navIndex == 1
+                  ? ToolsScreen(
+                      fakeCallSummary: 'จาก "$_callerName" • $_selectedDelayLabel',
+                      onFakeCallSettings: () => _openFakeCallSettings(context),
+                      onConversationStarter: () => _openConversationStarter(context),
+                    )
+                  : SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(22, 4, 22, 24),
           children: [
             _buildGreeting(),
             _buildEnergyCard(),
+            const CheckInCard(),
             _buildSectionHeading('ต้องออกจากสถานการณ์นี้เดี๋ยวนี้'),
             _buildEscapeCard(context),
             _buildSectionHeading('เครื่องมือช่วยเหลือ', actionLabel: 'ดูทั้งหมด'),
@@ -130,18 +143,24 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ---------------- Greeting ----------------
+  /// คำทักทายตามช่วงเวลาจริง
+  /// 05:00-10:59 เช้า, 11:00-12:59 เที่ยง, 13:00-16:59 บ่าย, 17:00-20:59 เย็น, 21:00-04:59 ดึก
+  String _greetingText() {
+    final hour = DateTime.now().hour;
+    if (hour >= 5 && hour < 11) return 'สวัสดีตอนเช้า';
+    if (hour >= 11 && hour < 13) return 'สวัสดีตอนเที่ยง';
+    if (hour >= 13 && hour < 17) return 'สวัสดีตอนบ่าย';
+    if (hour >= 17 && hour < 21) return 'สวัสดีตอนเย็น';
+    return 'สวัสดีตอนดึก';
+  }
+
   Widget _buildGreeting() {
-    final now = DateTime.now();
-    final dateLabel = '${now.day}/${now.month}/${now.year}';
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(dateLabel, style: AppTextStyles.eyebrow),
-          const SizedBox(height: 4),
-          Text('สวัสดีตอนเย็น', style: AppTextStyles.greeting),
-        ],
+      padding: const EdgeInsets.only(top: 20, bottom: 18),
+      child: Text(
+        _greetingText(),
+        // ขนาดเดิม 22 ขยายขึ้น 15% = 25.3
+        style: AppTextStyles.greeting.copyWith(fontSize: 22 * 1.15),
       ),
     );
   }
@@ -201,23 +220,29 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 18),
           SizedBox(
             width: double.infinity,
-            child: OutlinedButton.icon(
+            height: 50,
+            child: ElevatedButton.icon(
               onPressed: _loggingInteraction ? null : _logSocialInteraction,
               icon: _loggingInteraction
                   ? const SizedBox(
-                      width: 16,
-                      height: 16,
+                      width: 18,
+                      height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: AppColors.textOnDark,
+                        color: AppColors.inkDeep,
                       ),
                     )
-                  : const Icon(Icons.add_rounded, color: AppColors.textOnDark, size: 18),
-              label: const Text('บันทึกว่าเพิ่งเข้าสังคมมา'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.textOnDark,
-                side: BorderSide(color: Colors.white.withOpacity(.3)),
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                  : const Icon(Icons.add_rounded, size: 22),
+              label: const Text(
+                'บันทึกการเข้าสังคม',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.textOnDark,
+                foregroundColor: AppColors.inkDeep,
+                disabledBackgroundColor: AppColors.textOnDark.withOpacity(.6),
+                disabledForegroundColor: AppColors.inkDeep,
+                elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -271,70 +296,47 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildEscapeCard(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 22),
-      child: Stack(
-        children: [
-          Material(
-            color: AppColors.berry,
-            borderRadius: BorderRadius.circular(28),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(28),
-              onTap: () => _onFakeCallPressed(context),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 44, 20),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(.16),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: const Icon(Icons.call_rounded, color: Colors.white),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('โทรปลอมทันที', style: AppTextStyles.cardTitle),
-                          const SizedBox(height: 3),
-                          Text(
-                            'จาก "$_callerName" • $_selectedDelayLabel',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.white.withOpacity(.78),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 0,
-            bottom: 0,
-            right: 14,
-            child: Center(
-              child: GestureDetector(
-                onTap: () => _openFakeCallSettings(context),
-                child: Container(
-                  width: 28,
-                  height: 28,
+      child: Material(
+        color: AppColors.berry,
+        borderRadius: BorderRadius.circular(28),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(28),
+          onTap: () => _onFakeCallPressed(context),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(.16),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(16),
                   ),
-                  child: const Icon(Icons.settings_rounded,
-                      size: 16, color: AppColors.textOnDark),
+                  child: const Icon(Icons.call_rounded, color: Colors.white),
                 ),
-              ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('โทรปลอมทันที', style: AppTextStyles.cardTitle),
+                      const SizedBox(height: 3),
+                      // สรุปการตั้งค่าปัจจุบัน (แก้ได้ที่แท็บเครื่องมือ)
+                      Text(
+                        'จาก "$_callerName" • $_selectedDelayLabel',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Colors.white.withOpacity(.78),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -840,21 +842,12 @@ class _HomeScreenState extends State<HomeScreen> {
     return BottomNavigationBar(
       currentIndex: _navIndex,
       onTap: (i) {
-        if (i == 2) {
-          // "บทความ" ยังไม่เปลี่ยนแท็บจริง แค่เปิดหน้าบทความแล้วกลับมาแท็บเดิม
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const ArticlesScreen()),
-          );
-          return;
-        }
-        if (i == 3) {
-          // "โปรไฟล์" ยังไม่เปลี่ยนแท็บจริง แค่เปิดหน้าโปรไฟล์แล้วกลับมาแท็บเดิม
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const ProfileScreen()),
-          );
-          return;
-        }
         setState(() => _navIndex = i);
+        if (i == 0) {
+          // กลับมาหน้าแรก: โหลดข้อมูลใหม่ (เผื่อเปลี่ยนการตั้งค่าหรือข้อมูลจากแท็บอื่น)
+          _loadEnergyState();
+          _loadTodayJournal();
+        }
       },
       type: BottomNavigationBarType.fixed,
       backgroundColor: Colors.white,

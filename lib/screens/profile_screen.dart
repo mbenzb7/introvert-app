@@ -1,10 +1,22 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'dart:io';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+import '../constants/app_info.dart';
 import '../services/auth_service.dart';
 import '../services/journal_service.dart';
+import '../services/panic_stats_service.dart';
+import '../services/profile_photo_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../widgets/energy_summary_card.dart';
+import '../widgets/personality_card.dart';
+import 'auth_screen.dart';
+import 'energy_settings_screen.dart';
 
+/// แท็บโปรไฟล์: บัญชี, สรุปการเข้าสังคม, สถิติการใช้งาน, ตั้งค่า, จัดการข้อมูล และ About
+/// ข้อมูลสถิติทั้งหมดอยู่ในเครื่อง จึงดูได้โดยไม่ต้องเข้าสู่ระบบ
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -13,203 +25,8 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.paper,
-      appBar: AppBar(
-        backgroundColor: AppColors.paper,
-        elevation: 0,
-        title: Text('โปรไฟล์', style: AppTextStyles.sectionHeading),
-        iconTheme: const IconThemeData(color: AppColors.textStrong),
-      ),
-      body: StreamBuilder<User?>(
-        stream: AuthService.instance.authStateChanges,
-        builder: (context, snapshot) {
-          final user = snapshot.data;
-          if (user == null) {
-            return const _AuthForm();
-          }
-          return _ProfileBody(user: user);
-        },
-      ),
-    );
-  }
-}
-
-// ---------------- เข้าสู่ระบบ / สมัครสมาชิก ----------------
-
-class _AuthForm extends StatefulWidget {
-  const _AuthForm();
-
-  @override
-  State<_AuthForm> createState() => _AuthFormState();
-}
-
-class _AuthFormState extends State<_AuthForm> {
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  bool _isRegisterMode = false;
-  bool _isLoading = false;
-  String? _errorText;
-  bool _obscurePassword = true;
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    final email = _emailController.text.trim();
-    final password = _passwordController.text;
-
-    if (email.isEmpty || password.isEmpty) {
-      setState(() => _errorText = 'กรุณากรอกอีเมลและรหัสผ่าน');
-      return;
-    }
-
-    setState(() {
-      _isLoading = true;
-      _errorText = null;
-    });
-
-    final result = _isRegisterMode
-        ? await AuthService.instance.register(email: email, password: password)
-        : await AuthService.instance.signIn(email: email, password: password);
-
-    if (!mounted) return;
-    setState(() {
-      _isLoading = false;
-      _errorText = result.ok ? null : result.error;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Icon(Icons.person_rounded, size: 56, color: AppColors.berry),
-          const SizedBox(height: 12),
-          Text(
-            _isRegisterMode ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ',
-            style: AppTextStyles.greeting,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'เก็บข้อมูลของคุณไว้ให้ปลอดภัย และใช้งานต่อได้ในอนาคต',
-            style: AppTextStyles.body,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 28),
-          TextField(
-            controller: _emailController,
-            keyboardType: TextInputType.emailAddress,
-            decoration: InputDecoration(
-              labelText: 'อีเมล',
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _passwordController,
-            obscureText: _obscurePassword,
-            decoration: InputDecoration(
-              labelText: 'รหัสผ่าน',
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
-              ),
-              suffixIcon: IconButton(
-                icon: Icon(
-                  _obscurePassword
-                      ? Icons.visibility_off_rounded
-                      : Icons.visibility_rounded,
-                  color: AppColors.slateSoft,
-                ),
-                onPressed: () =>
-                    setState(() => _obscurePassword = !_obscurePassword),
-              ),
-            ),
-          ),
-          if (_errorText != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              _errorText!,
-              style: AppTextStyles.body.copyWith(color: AppColors.berry),
-              textAlign: TextAlign.center,
-            ),
-          ],
-          const SizedBox(height: 20),
-          SizedBox(
-            height: 48,
-            child: ElevatedButton(
-              onPressed: _isLoading ? null : _submit,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.berry,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: _isLoading
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Text(_isRegisterMode ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'),
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextButton(
-            onPressed: _isLoading
-                ? null
-                : () => setState(() {
-                      _isRegisterMode = !_isRegisterMode;
-                      _errorText = null;
-                    }),
-            child: Text(
-              _isRegisterMode
-                  ? 'มีบัญชีอยู่แล้ว? เข้าสู่ระบบ'
-                  : 'ยังไม่มีบัญชี? สมัครสมาชิก',
-              style: AppTextStyles.body.copyWith(color: AppColors.slate),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ---------------- หน้าโปรไฟล์หลังล็อกอิน ----------------
-
-class _ProfileBody extends StatefulWidget {
-  final User user;
-  const _ProfileBody({required this.user});
-
-  @override
-  State<_ProfileBody> createState() => _ProfileBodyState();
-}
-
-class _ProfileBodyState extends State<_ProfileBody> {
-  int _journalCount = 0;
-  bool _isLoadingStats = true;
+  JournalStats? _journal;
+  PanicStats? _panic;
 
   @override
   void initState() {
@@ -218,115 +35,453 @@ class _ProfileBodyState extends State<_ProfileBody> {
   }
 
   Future<void> _loadStats() async {
-    final entries = await JournalService.instance.getAllEntriesSorted();
+    final j = await JournalService.instance.getStats();
+    final p = await PanicStatsService.instance.getStats();
     if (!mounted) return;
     setState(() {
-      _journalCount = entries.length;
-      _isLoadingStats = false;
+      _journal = j;
+      _panic = p;
     });
+  }
+
+  void _snack(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _exportJournal() async {
+    final stats = await JournalService.instance.getStats();
+    if (!mounted) return;
+    if (stats.totalEntries == 0) {
+      _snack('ยังไม่มีบันทึกให้ส่งออก');
+      return;
+    }
+    final text = await JournalService.instance.exportAsText();
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    _snack('คัดลอกบันทึก ${stats.totalEntries} วัน แล้ว นำไปวางในโน้ตหรือแชทเพื่อเก็บไว้ได้');
+  }
+
+  Future<void> _deleteJournal() async {
+    final stats = await JournalService.instance.getStats();
+    if (!mounted) return;
+    if (stats.totalEntries == 0) {
+      _snack('ยังไม่มีบันทึกให้ลบ');
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('ลบบันทึกทั้งหมด?'),
+        content: Text(
+          'จะลบบันทึก ${stats.totalEntries} วัน ออกจากเครื่องนี้ และกู้คืนไม่ได้\n'
+          'แนะนำให้ส่งออกเก็บไว้ก่อน',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('ยกเลิก'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('ลบทั้งหมด', style: TextStyle(color: AppColors.berry)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await JournalService.instance.clearAll();
+    await _loadStats();
+    if (!mounted) return;
+    _snack('ลบบันทึกทั้งหมดแล้ว');
   }
 
   @override
   Widget build(BuildContext context) {
-    final email = widget.user.email ?? 'ไม่ทราบอีเมล';
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Scaffold(
+      backgroundColor: AppColors.paper,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        backgroundColor: AppColors.paper,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Text('โปรไฟล์', style: AppTextStyles.sectionHeading),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(22, 8, 22, 28),
         children: [
+          const _AccountCard(),
+          const SizedBox(height: 14),
+          const PersonalityCard(),
+          _heading('สรุปการเข้าสังคม'),
+          const EnergySummaryCard(),
+          _heading('สถิติการใช้งาน'),
+          _usageCard(),
+          _heading('ตั้งค่า'),
+          _actionCard(
+            icon: Icons.tune_rounded,
+            title: 'ตั้งค่าพลังงานทางสังคม',
+            subtitle: 'ปรับ % ที่ลดต่อครั้ง และเวลาพักที่แนะนำ',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const EnergySettingsScreen()),
+            ),
+          ),
+          _heading('ข้อมูลของฉัน'),
+          _actionCard(
+            icon: Icons.ios_share_rounded,
+            title: 'ส่งออกบันทึกประจำวัน',
+            subtitle: 'คัดลอกบันทึกทั้งหมดเป็นข้อความ',
+            onTap: _exportJournal,
+          ),
+          const SizedBox(height: 10),
+          _actionCard(
+            icon: Icons.delete_outline_rounded,
+            title: 'ลบบันทึกประจำวันทั้งหมด',
+            subtitle: 'ลบออกจากเครื่องนี้ กู้คืนไม่ได้',
+            danger: true,
+            onTap: _deleteJournal,
+          ),
+          _heading('เกี่ยวกับแอป'),
+          _aboutCard(),
+        ],
+      ),
+    );
+  }
+
+  Widget _heading(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 24, bottom: 10),
+      child: Text(text, style: AppTextStyles.sectionHeading),
+    );
+  }
+
+  Widget _usageCard() {
+    final j = _journal;
+    final p = _panic;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('บันทึกประจำวัน', style: AppTextStyles.eyebrow),
+          const SizedBox(height: 10),
           Row(
             children: [
-              CircleAvatar(
-                radius: 28,
-                backgroundColor: AppColors.berrySoft,
-                child: Text(
-                  email.isNotEmpty ? email[0].toUpperCase() : '?',
-                  style: AppTextStyles.greeting.copyWith(color: AppColors.berry),
+              _stat('${j?.totalEntries ?? '-'}', 'วันที่เขียนทั้งหมด'),
+              _divider(),
+              _stat('${j?.currentStreak ?? '-'}', 'ต่อเนื่องตอนนี้ (วัน)'),
+              _divider(),
+              _stat('${j?.longestStreak ?? '-'}', 'ต่อเนื่องสูงสุด (วัน)'),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Container(height: 1, color: AppColors.paperSoft),
+          const SizedBox(height: 18),
+          Text('ปุ่มฉุกเฉิน', style: AppTextStyles.eyebrow),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              _stat('${p?.last7Days ?? '-'}', '7 วันล่าสุด (ครั้ง)'),
+              _divider(),
+              _stat('${p?.last30Days ?? '-'}', '30 วันล่าสุด (ครั้ง)'),
+              _divider(),
+              _stat('${p?.total ?? '-'}', 'ทั้งหมด (ครั้ง)'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _stat(String value, String label) {
+    return Expanded(
+      child: Column(
+        children: [
+          Text(value, style: AppTextStyles.greeting.copyWith(fontSize: 24, color: AppColors.berry)),
+          const SizedBox(height: 4),
+          Text(label, style: AppTextStyles.eyebrow, textAlign: TextAlign.center),
+        ],
+      ),
+    );
+  }
+
+  Widget _divider() => Container(width: 1, height: 40, color: AppColors.paperSoft);
+
+  Widget _actionCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+    bool danger = false,
+  }) {
+    final color = danger ? AppColors.berry : AppColors.textStrong;
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: danger ? AppColors.berrySoft : AppColors.paper,
+                  borderRadius: BorderRadius.circular(12),
                 ),
+                child: Icon(icon, color: AppColors.berry, size: 22),
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('เข้าสู่ระบบด้วย', style: AppTextStyles.eyebrow),
-                    Text(email, style: AppTextStyles.sectionHeading),
+                    Text(title, style: AppTextStyles.sectionHeading.copyWith(color: color)),
+                    const SizedBox(height: 2),
+                    Text(subtitle, style: AppTextStyles.body),
                   ],
                 ),
               ),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.slateSoft),
             ],
           ),
-          const SizedBox(height: 24),
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _StatTile(
-                    icon: Icons.menu_book_rounded,
-                    label: 'บันทึกทั้งหมด',
-                    value: _isLoadingStats ? '-' : '$_journalCount วัน',
-                  ),
-                ),
-                Container(width: 1, height: 36, color: AppColors.paperSoft),
-                Expanded(
-                  child: _StatTile(
-                    icon: Icons.favorite_rounded,
-                    label: 'ใช้งานแอป',
-                    value: 'ต่อเนื่อง',
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          SizedBox(
-            height: 48,
-            child: OutlinedButton.icon(
-              onPressed: () => AuthService.instance.signOut(),
-              icon: const Icon(Icons.logout_rounded, color: AppColors.berry),
-              label: Text(
-                'ออกจากระบบ',
-                style: AppTextStyles.body.copyWith(color: AppColors.berry),
-              ),
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: AppColors.berry),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _aboutCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('${AppInfo.thaiName} (${AppInfo.name})', style: AppTextStyles.sectionHeading),
+          const SizedBox(height: 4),
+          Text(AppInfo.tagline, style: AppTextStyles.body),
+          const SizedBox(height: 10),
+          Text('เวอร์ชัน ${AppInfo.version} (build ${AppInfo.build})', style: AppTextStyles.eyebrow),
         ],
       ),
     );
   }
 }
 
-class _StatTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
+// ---------------- บัญชี ----------------
 
-  const _StatTile({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
+class _AccountCard extends StatefulWidget {
+  const _AccountCard();
+
+  @override
+  State<_AccountCard> createState() => _AccountCardState();
+}
+
+class _AccountCardState extends State<_AccountCard> {
+  String? _photoPath;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPhoto();
+  }
+
+  Future<void> _loadPhoto() async {
+    final path = await ProfilePhotoService.instance.getPath();
+    if (!mounted) return;
+    setState(() => _photoPath = path);
+  }
+
+  Future<void> _pick(ImageSource source) async {
+    try {
+      final path = await ProfilePhotoService.instance.pick(source);
+      if (!mounted) return;
+      if (path != null) setState(() => _photoPath = path);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('เปิดรูปไม่ได้ ลองใหม่อีกครั้ง')),
+      );
+    }
+  }
+
+  Future<void> _removePhoto() async {
+    await ProfilePhotoService.instance.clear();
+    if (!mounted) return;
+    setState(() => _photoPath = null);
+  }
+
+  void _showPhotoOptions() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.paper,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.photo_library_rounded, color: AppColors.berry),
+                title: const Text('เลือกจากแกลเลอรี'),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  _pick(ImageSource.gallery);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_camera_rounded, color: AppColors.berry),
+                title: const Text('ถ่ายรูปใหม่'),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  _pick(ImageSource.camera);
+                },
+              ),
+              if (_photoPath != null)
+                ListTile(
+                  leading: const Icon(Icons.delete_outline_rounded, color: AppColors.berry),
+                  title: const Text('ลบรูปโปรไฟล์'),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _removePhoto();
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// รูปโปรไฟล์ แตะเพื่อเปลี่ยน (มีไอคอนกล้องเล็กๆ ที่มุม)
+  Widget _avatar({required Widget fallback, required Color fallbackBg}) {
+    final path = _photoPath;
+    return GestureDetector(
+      onTap: _showPhotoOptions,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          CircleAvatar(
+            radius: 28,
+            backgroundColor: fallbackBg,
+            backgroundImage: path != null ? FileImage(File(path)) : null,
+            child: path == null ? fallback : null,
+          ),
+          Positioned(
+            right: -2,
+            bottom: -2,
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: AppColors.berry,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 2),
+              ),
+              child: const Icon(Icons.photo_camera_rounded, size: 12, color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return StreamBuilder<User?>(
+      stream: AuthService.instance.authStateChanges,
+      builder: (context, snapshot) {
+        final user = snapshot.data;
+        return Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: user == null ? _signedOut(context) : _signedIn(user),
+        );
+      },
+    );
+  }
+
+  Widget _signedOut(BuildContext context) {
+    return Row(
       children: [
-        Icon(icon, color: AppColors.berry, size: 20),
-        const SizedBox(height: 6),
-        Text(value, style: AppTextStyles.sectionHeading),
-        Text(label, style: AppTextStyles.eyebrow),
+        _avatar(
+          fallback: const Icon(Icons.person_outline_rounded, color: AppColors.slate, size: 28),
+          fallbackBg: AppColors.paperSoft,
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('ยังไม่ได้เข้าสู่ระบบ', style: AppTextStyles.sectionHeading),
+              const SizedBox(height: 2),
+              Text('ตอนนี้ข้อมูลทั้งหมดเก็บในเครื่องนี้เท่านั้น', style: AppTextStyles.body),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        ElevatedButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const AuthScreen()),
+          ),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.berry,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          child: const Text('เข้าสู่ระบบ'),
+        ),
+      ],
+    );
+  }
+
+  Widget _signedIn(User user) {
+    final email = user.email ?? 'ไม่ทราบอีเมล';
+    return Row(
+      children: [
+        _avatar(
+          fallback: Text(
+            email.isNotEmpty ? email[0].toUpperCase() : '?',
+            style: AppTextStyles.greeting.copyWith(color: AppColors.berry),
+          ),
+          fallbackBg: AppColors.berrySoft,
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('เข้าสู่ระบบด้วย', style: AppTextStyles.eyebrow),
+              Text(email, style: AppTextStyles.sectionHeading, overflow: TextOverflow.ellipsis),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        OutlinedButton(
+          onPressed: () => AuthService.instance.signOut(),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.berry,
+            side: const BorderSide(color: AppColors.berry),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          child: const Text('ออก'),
+        ),
       ],
     );
   }

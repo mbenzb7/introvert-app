@@ -1,3 +1,4 @@
+import '../services/panic_stats_service.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -27,6 +28,7 @@ class _PanicScreenState extends State<PanicScreen>
   @override
   void initState() {
     super.initState();
+    PanicStatsService.instance.record();
     _excuse = PanicExcuses.messages[_random.nextInt(PanicExcuses.messages.length)];
     _controller = AnimationController(
       vsync: this,

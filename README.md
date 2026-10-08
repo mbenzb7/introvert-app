@@ -101,36 +101,37 @@ org.gradle.parallel=false
   `lib/data/articles.dart`, `lib/screens/articles_screen.dart`,
   `lib/screens/article_detail_screen.dart`)
 
-## กำลังทำ: แท็บโปรไฟล์ + Login (Firebase Auth)
+## Login (Firebase Auth)
 
-โค้ดฝั่ง Flutter เขียนไว้แล้ว (`lib/services/auth_service.dart`,
-`lib/screens/profile_screen.dart`) แท็บ "โปรไฟล์" เปิดหน้านี้แล้ว
-แต่ **แอปจะ build ไม่ผ่านจนกว่าจะรัน `flutterfire configure`** เพราะ
-`lib/main.dart` อ้างถึง `lib/firebase_options.dart` ซึ่งต้องให้เครื่องมือ
-สร้างให้อัตโนมัติ (ยังไม่มีไฟล์นี้ในโปรเจกต์ตอนนี้)
+ตั้งค่า Firebase เรียบร้อยแล้ว (`lib/firebase_options.dart`, `android/app/google-services.json`
+สร้างด้วย `flutterfire configure`) รองรับสมัคร/เข้าสู่ระบบด้วย Email/Password
+(`lib/services/auth_service.dart`, `lib/screens/auth_screen.dart`)
+ส่วน Google Sign-In ยังไม่ได้ทำ (ต้องเพิ่ม SHA-1 fingerprint ใน Firebase project)
 
-ขั้นตอนที่ต้องทำก่อนรันแอปต่อ:
-1. ติดตั้ง Firebase CLI (`npm install -g firebase-tools`) และ FlutterFire CLI
-   (`dart pub global activate flutterfire_cli`)
-2. `firebase login` เพื่อล็อกอินด้วย Google account
-3. `flutterfire configure` ที่ root โปรเจกต์ → สร้าง Firebase project ใหม่
-   เลือก platform android → จะได้ `lib/firebase_options.dart` และ
-   `android/app/google-services.json` อัตโนมัติ
-4. เปิดใช้งาน Email/Password ใน Firebase Console → Authentication →
-   Sign-in method
-5. `flutter pub get` แล้ว `flutter run` ใหม่ทั้งหมด (ห้าม hot reload)
+- **เช็คอินรายวัน**: การ์ดบนหน้าแรก ได้คะแนนตามจำนวนวันต่อเนื่อง (วัน 1-10 = 1 คะแนน,
+  11-20 = 2 ... สูงสุด 5 คะแนน/วัน) ปรับกติกาที่ `lib/services/check_in_service.dart`
+  (คะแนนไว้แลก Wallpaper/Theme ในอนาคต — ตอนนี้เก็บในเครื่องอย่างเดียว)
+  ตอนรันแบบ debug กดค้างที่หัวข้อ "เช็คอินรายวัน" เพื่อรีเซ็ตข้อมูลทดสอบได้
+- **แท็บโปรไฟล์**: สรุปการเข้าสังคมย้อนหลัง (7 วัน/30 วัน/12 เดือน, กราฟแท่ง, วันที่เยอะสุด),
+  สถิติ Journal (จำนวน/streak) และจำนวนครั้งที่ใช้ปุ่มฉุกเฉิน, ตั้งค่าพลังงานทางสังคม
+  (% ที่ลดต่อครั้ง, เวลาพักแนะนำ), ส่งออก (คัดลอกเป็นข้อความ)/ลบบันทึกประจำวัน, About
+  - ประวัติการเข้าสังคมและสถิติปุ่มฉุกเฉิน **เริ่มเก็บตั้งแต่เวอร์ชันนี้** ข้อมูลก่อนหน้านั้นไม่มีประวัติ
+  - เลขเวอร์ชันในหน้า About อยู่ที่ `lib/constants/app_info.dart` (แก้ให้ตรงกับ `pubspec.yaml`)
+- **บทความ**: แสดงเป็นกริด 2 คอลัมน์สูงเท่ากัน มีตัวกรองตามหมวด และเป็นแท็บจริงที่ยังเห็นแถบเมนูล่าง
 
-ตอนนี้รองรับแค่ Email/Password ก่อน ส่วน Google Sign-In จะเพิ่มทีหลัง
-(ต้องเพิ่ม SHA-1 fingerprint ของเครื่อง/keystore ใน Firebase project ด้วย)
+- **แท็บเครื่องมือ**: รวมโทรปลอม, ปุ่มฉุกเฉิน, หาเรื่องคุย และแบบทดสอบ Introvert–Extrovert (`lib/screens/tools_screen.dart`)
+- **แบบทดสอบ Introvert–Extrovert**: 12 ข้อ (เขียนข้อคำถามเอง ไม่ใช่ข้อสอบ MBTI® ทางการ) ได้ผลเป็น % Introvert
+  พร้อมข้อความ 3 แบบ (Introvert / Ambivert / ค่อนไปทาง Extrovert) และแสดงผลล่าสุดในหน้าโปรไฟล์
+  (`lib/data/personality_quiz.dart`, `lib/screens/personality_quiz_screen.dart`, `lib/widgets/personality_card.dart`)
+- **รูปโปรไฟล์**: เลือกจากแกลเลอรี/ถ่ายรูป เก็บในเครื่อง (ใช้ `image_picker`, `path_provider`)
 
 ## จุดที่ยังต้องต่อยอด
 
-- แท็บ "เครื่องมือ" และ "โปรไฟล์" ที่ bottom nav ยังไม่มีหน้าจริง (กดแล้วแค่
-  เปลี่ยน state ที่เลือกไว้เฉยๆ)
+- ระบบแลก Wallpaper/Theme ด้วยคะแนนเช็คอิน และ sync คะแนน/ข้อมูลกับบัญชี (Firebase)
 - Conversation Starter แบบใส่หัวข้อ custom เอง (เช่น "เรื่องถ่ายภาพฟิล์ม")
   วางแผนไว้สำหรับ version Pro — backend (template) เตรียมไว้แล้วแต่ยังไม่ผูก UI
 - เสียงเรียกเข้ายังใช้เสียงแจ้งเตือนมาตรฐานของระบบ ยังไม่ได้ทำเสียงโทรศัพท์จริง
 - `AndroidScheduleMode.alarmClock` ถูกใช้เพื่อความแน่นอนของการแจ้งเตือน
   (ผู้ใช้จะเห็นไอคอนนาฬิกาปลุกเล็กๆ ที่สถานะบาร์ ซึ่งเป็นพฤติกรรมปกติของโหมดนี้)
 - ยังไม่เชื่อม Firebase (วางแผนไว้สำหรับ sync ข้ามอุปกรณ์ในอนาคต)
-- Journal และ Articles เก็บเป็น local-only ทั้งหมด ยังไม่มีการ sync/backup
+- ข้อมูลทั้งหมด (Journal, พลังงาน, คะแนนเช็คอิน) เก็บเป็น local-only ยังไม่มีการ sync/backup

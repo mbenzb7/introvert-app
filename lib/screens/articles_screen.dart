@@ -4,88 +4,178 @@ import '../theme/app_text_styles.dart';
 import '../data/articles.dart';
 import 'article_detail_screen.dart';
 
-class ArticlesScreen extends StatelessWidget {
+/// หน้าบทความ แสดงเป็นกริด 2 คอลัมน์ การ์ดในแถวเดียวกันสูงเท่ากัน
+/// ใช้เป็นแท็บใน HomeScreen จึงไม่มีปุ่มย้อนกลับ และ bottom nav ยังแสดงอยู่
+class ArticlesScreen extends StatefulWidget {
   const ArticlesScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.paper,
-      appBar: AppBar(
-        backgroundColor: AppColors.paper,
-        elevation: 0,
-        foregroundColor: AppColors.textStrong,
-        title: Text('บทความ', style: AppTextStyles.sectionHeading),
-      ),
-      body: ListView.separated(
-        padding: const EdgeInsets.all(22),
-        itemCount: Articles.all.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 14),
-        itemBuilder: (context, index) {
-          final article = Articles.all[index];
-          return Material(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => ArticleDetailScreen(article: article),
-                  ),
-                );
-              },
-              child: Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.paperSoft),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: AppColors.goldSoft,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            article.category,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: AppColors.gold,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          '${article.readMinutes} นาที',
-                          style: TextStyle(fontSize: 11, color: AppColors.textMuted),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Text(article.title, style: AppTextStyles.cardTitle.copyWith(
-                      color: AppColors.textStrong,
-                    )),
-                    const SizedBox(height: 6),
-                    Text(
-                      article.excerpt,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.body,
-                    ),
-                  ],
-                ),
-              ),
+  State<ArticlesScreen> createState() => _ArticlesScreenState();
+}
+
+class _ArticlesScreenState extends State<ArticlesScreen> {
+  static const double _gap = 12;
+  static const String _all = 'ทั้งหมด';
+
+  String _selected = _all;
+
+  /// สีการ์ดตามหมวด (พื้นหลัง, สีตัวอักษรหมวด)
+  (Color, Color) _tintFor(String category) {
+    switch (category) {
+      case 'ทำความเข้าใจตัวเอง':
+        return (AppColors.berrySoft, AppColors.berry);
+      case 'ทักษะสังคม':
+        return (AppColors.goldSoft, AppColors.gold);
+      case 'การทำงาน':
+        return (AppColors.paperSoft, AppColors.slate);
+      default:
+        return (const Color(0xFFD9E3E0), const Color(0xFF4F7A70));
+    }
+  }
+
+  Widget _filterChips() {
+    final categories = [_all, ...Articles.categories];
+    return SizedBox(
+      height: 40,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 22),
+        itemCount: categories.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final c = categories[i];
+          final selected = c == _selected;
+          return ChoiceChip(
+            label: Text(c),
+            selected: selected,
+            showCheckmark: false,
+            onSelected: (_) => setState(() => _selected = c),
+            selectedColor: AppColors.berry,
+            backgroundColor: Colors.white,
+            side: BorderSide(
+              color: selected ? AppColors.berry : AppColors.paperSoft,
+            ),
+            labelStyle: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: selected ? Colors.white : AppColors.textStrong,
             ),
           );
         },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = _selected == _all
+        ? Articles.all
+        : Articles.all.where((a) => a.category == _selected).toList();
+
+    return Scaffold(
+      backgroundColor: AppColors.paper,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        backgroundColor: AppColors.paper,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        foregroundColor: AppColors.textStrong,
+        title: Text('บทความ', style: AppTextStyles.sectionHeading),
+      ),
+      body: Column(
+        children: [
+          _filterChips(),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
+              child: Column(
+                children: [
+                  for (var i = 0; i < visible.length; i += 2) ...[
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(child: _card(context, visible[i])),
+                          const SizedBox(width: _gap),
+                          Expanded(
+                            child: i + 1 < visible.length
+                                ? _card(context, visible[i + 1])
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: _gap),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _card(BuildContext context, Article article) {
+    final (bg, accent) = _tintFor(article.category);
+
+    return Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => ArticleDetailScreen(article: article),
+            ),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                article.category,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: accent,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                article.title,
+                style: AppTextStyles.journalQuestion.copyWith(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                article.excerpt,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.body.copyWith(
+                  color: AppColors.textStrong.withOpacity(.7),
+                ),
+              ),
+              const Spacer(),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Icon(Icons.schedule_rounded, size: 14, color: accent),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${article.readMinutes} นาที',
+                    style: TextStyle(fontSize: 11, color: accent),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
