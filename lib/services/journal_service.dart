@@ -103,7 +103,7 @@ class JournalService {
   Future<String> exportAsText() async {
     final entries = await _readAll();
     final keys = entries.keys.toList()..sort();
-    final buffer = StringBuffer('บันทึกประจำวัน — Introvert App\n');
+    final buffer = StringBuffer('บันทึกประจำวัน — Introverter\n');
     for (final k in keys) {
       buffer
         ..writeln()

@@ -35,7 +35,7 @@ class IntrovertApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       navigatorKey: navigatorKey,
-      title: 'พื้นที่พักใจ',
+      title: 'Introverter',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,

@@ -1,4 +1,7 @@
-# Introvert App — Starter Project
+# Introverter
+
+> ชื่อที่ผู้ใช้เห็นคือ **Introverter** ส่วน id ภายในยังเป็น `introvert_app`
+> (ชื่อแพ็กเกจ `pubspec.yaml`, `applicationId` = `com.example.introvert_app`)
 
 ## วิธีใช้งานไฟล์เหล่านี้
 

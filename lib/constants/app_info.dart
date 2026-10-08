@@ -3,8 +3,7 @@
 class AppInfo {
   AppInfo._();
 
-  static const String name = 'Introvert App';
-  static const String thaiName = 'พื้นที่พักใจ';
+  static const String name = 'Introverter';
   static const String version = '1.0.0';
   static const String build = '1';
   static const String tagline = 'แอปเครื่องมือช่วยเหลือสำหรับชาว introvert';

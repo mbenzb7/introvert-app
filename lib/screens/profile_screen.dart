@@ -267,7 +267,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${AppInfo.thaiName} (${AppInfo.name})', style: AppTextStyles.sectionHeading),
+          Text(AppInfo.name, style: AppTextStyles.sectionHeading),
           const SizedBox(height: 4),
           Text(AppInfo.tagline, style: AppTextStyles.body),
           const SizedBox(height: 10),
