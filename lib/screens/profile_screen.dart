@@ -10,10 +10,12 @@ import '../services/panic_stats_service.dart';
 import '../services/profile_photo_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../widgets/badges_card.dart';
 import '../widgets/energy_summary_card.dart';
 import '../widgets/personality_card.dart';
 import 'auth_screen.dart';
 import 'energy_settings_screen.dart';
+import 'theme_screen.dart';
 
 /// แท็บโปรไฟล์: บัญชี, สรุปการเข้าสังคม, สถิติการใช้งาน, ตั้งค่า, จัดการข้อมูล และ About
 /// ข้อมูลสถิติทั้งหมดอยู่ในเครื่อง จึงดูได้โดยไม่ต้องเข้าสู่ระบบ
@@ -83,7 +85,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('ลบทั้งหมด', style: TextStyle(color: AppColors.berry)),
+            child: Text('ลบทั้งหมด', style: TextStyle(color: AppColors.berry)),
           ),
         ],
       ),
@@ -112,11 +114,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const _AccountCard(),
           const SizedBox(height: 14),
           const PersonalityCard(),
+          _heading('Badge'),
+          const BadgesCard(),
           _heading('สรุปการเข้าสังคม'),
           const EnergySummaryCard(),
           _heading('สถิติการใช้งาน'),
           _usageCard(),
           _heading('ตั้งค่า'),
+          _actionCard(
+            icon: Icons.palette_outlined,
+            title: 'ธีมและโหมดมืด',
+            subtitle: 'เลือกโหมดสว่าง/มืด และชุดสีของแอป',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ThemeScreen()),
+            ),
+          ),
+          const SizedBox(height: 10),
           _actionCard(
             icon: Icons.tune_rounded,
             title: 'ตั้งค่าพลังงานทางสังคม',
@@ -142,9 +155,52 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           _heading('เกี่ยวกับแอป'),
           _aboutCard(),
+          StreamBuilder<User?>(
+            stream: AuthService.instance.authStateChanges,
+            builder: (context, snap) {
+              if (snap.data == null) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(top: 22),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: OutlinedButton.icon(
+                    onPressed: _confirmSignOut,
+                    icon: const Icon(Icons.logout_rounded, size: 20),
+                    label: const Text('ออกจากระบบ'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.berry,
+                      side: BorderSide(color: AppColors.berry),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
         ],
       ),
     );
+  }
+
+  Future<void> _confirmSignOut() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('ออกจากระบบ?'),
+        content: const Text('ข้อมูลในเครื่องนี้ยังอยู่ครบ เข้าสู่ระบบใหม่ได้ทุกเมื่อ'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('ยกเลิก')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('ออกจากระบบ')),
+        ],
+      ),
+    );
+    if (ok == true) await AuthService.instance.signOut();
   }
 
   Widget _heading(String text) {
@@ -160,7 +216,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
@@ -219,7 +275,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }) {
     final color = danger ? AppColors.berry : AppColors.textStrong;
     return Material(
-      color: Colors.white,
+      color: AppColors.card,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
@@ -248,7 +304,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.slateSoft),
+              Icon(Icons.chevron_right_rounded, color: AppColors.slateSoft),
             ],
           ),
         ),
@@ -261,7 +317,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
@@ -335,7 +391,7 @@ class _AccountCardState extends State<_AccountCard> {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: const Icon(Icons.photo_library_rounded, color: AppColors.berry),
+                leading: Icon(Icons.photo_library_rounded, color: AppColors.berry),
                 title: const Text('เลือกจากแกลเลอรี'),
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -343,7 +399,7 @@ class _AccountCardState extends State<_AccountCard> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.photo_camera_rounded, color: AppColors.berry),
+                leading: Icon(Icons.photo_camera_rounded, color: AppColors.berry),
                 title: const Text('ถ่ายรูปใหม่'),
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -352,7 +408,7 @@ class _AccountCardState extends State<_AccountCard> {
               ),
               if (_photoPath != null)
                 ListTile(
-                  leading: const Icon(Icons.delete_outline_rounded, color: AppColors.berry),
+                  leading: Icon(Icons.delete_outline_rounded, color: AppColors.berry),
                   title: const Text('ลบรูปโปรไฟล์'),
                   onTap: () {
                     Navigator.of(ctx).pop();
@@ -388,7 +444,7 @@ class _AccountCardState extends State<_AccountCard> {
               decoration: BoxDecoration(
                 color: AppColors.berry,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
+                border: Border.all(color: AppColors.card, width: 2),
               ),
               child: const Icon(Icons.photo_camera_rounded, size: 12, color: Colors.white),
             ),
@@ -407,7 +463,7 @@ class _AccountCardState extends State<_AccountCard> {
         return Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.card,
             borderRadius: BorderRadius.circular(18),
           ),
           child: user == null ? _signedOut(context) : _signedIn(user),
@@ -420,7 +476,7 @@ class _AccountCardState extends State<_AccountCard> {
     return Row(
       children: [
         _avatar(
-          fallback: const Icon(Icons.person_outline_rounded, color: AppColors.slate, size: 28),
+          fallback: Icon(Icons.person_outline_rounded, color: AppColors.slate, size: 28),
           fallbackBg: AppColors.paperSoft,
         ),
         const SizedBox(width: 16),
@@ -471,16 +527,6 @@ class _AccountCardState extends State<_AccountCard> {
               Text(email, style: AppTextStyles.sectionHeading, overflow: TextOverflow.ellipsis),
             ],
           ),
-        ),
-        const SizedBox(width: 8),
-        OutlinedButton(
-          onPressed: () => AuthService.instance.signOut(),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.berry,
-            side: const BorderSide(color: AppColors.berry),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-          child: const Text('ออก'),
         ),
       ],
     );

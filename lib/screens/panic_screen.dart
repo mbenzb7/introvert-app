@@ -1,3 +1,4 @@
+import '../services/badge_service.dart';
 import '../services/panic_stats_service.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -28,7 +29,9 @@ class _PanicScreenState extends State<PanicScreen>
   @override
   void initState() {
     super.initState();
-    PanicStatsService.instance.record();
+    PanicStatsService.instance
+        .record()
+        .then((_) => BadgeService.instance.evaluate());
     _excuse = PanicExcuses.messages[_random.nextInt(PanicExcuses.messages.length)];
     _controller = AnimationController(
       vsync: this,
@@ -95,7 +98,7 @@ class _PanicScreenState extends State<PanicScreen>
                 children: [
                   IconButton(
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.close_rounded, color: AppColors.textOnDark),
+                    icon: Icon(Icons.close_rounded, color: AppColors.textOnDark),
                   ),
                   const Spacer(),
                 ],
@@ -147,7 +150,7 @@ class _PanicScreenState extends State<PanicScreen>
                       const SizedBox(height: 28),
                       Text(
                         _labelFor(phase),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textOnDark,
                           fontSize: 22,
                           fontWeight: FontWeight.w600,
@@ -175,7 +178,7 @@ class _PanicScreenState extends State<PanicScreen>
                     const SizedBox(height: 8),
                     Text(
                       _excuse,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textOnDark,
                         fontSize: 15,
                         height: 1.4,

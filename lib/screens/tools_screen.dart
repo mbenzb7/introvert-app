@@ -119,7 +119,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
     required VoidCallback onTap,
   }) {
     return Material(
-      color: Colors.white,
+      color: AppColors.card,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
@@ -148,7 +148,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.slateSoft),
+              Icon(Icons.chevron_right_rounded, color: AppColors.slateSoft),
             ],
           ),
         ),

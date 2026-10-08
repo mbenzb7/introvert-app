@@ -12,7 +12,9 @@ import 'journal_history_screen.dart';
 import 'articles_screen.dart';
 import 'profile_screen.dart';
 import 'tools_screen.dart';
+import '../services/badge_service.dart';
 import '../services/fake_call_settings_service.dart';
+import '../services/fake_call_stats_service.dart';
 import '../widgets/check_in_card.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -105,6 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadEnergyState() async {
     final state = await SocialEnergyService.instance.getState();
+    BadgeService.instance.evaluate(); // วันก่อนหน้าอาจเพิ่งถูกนับเป็นวันพลังงานดี
     if (!mounted) return;
     setState(() => _energyState = state);
   }
@@ -213,7 +216,7 @@ class _HomeScreenState extends State<HomeScreen> {
       margin: const EdgeInsets.only(bottom: 22),
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.inkDeep, AppColors.inkDeep2],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -260,7 +263,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: ElevatedButton.icon(
               onPressed: _loggingInteraction ? null : _logSocialInteraction,
               icon: _loggingInteraction
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
@@ -296,7 +299,7 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textOnDark,
             fontSize: 16,
             fontWeight: FontWeight.w600,
@@ -383,6 +386,8 @@ class _HomeScreenState extends State<HomeScreen> {
         delay: _selectedDelay,
         callerName: _callerName,
       );
+      await FakeCallStatsService.instance.record();
+      BadgeService.instance.evaluate();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('ตั้งเวลาโทรปลอม: $_selectedDelayLabel')),
@@ -587,7 +592,7 @@ class _HomeScreenState extends State<HomeScreen> {
     VoidCallback? onTap,
   }) {
     return Material(
-      color: Colors.white,
+      color: AppColors.card,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
@@ -701,7 +706,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       label: const Text('สุ่มหัวข้อใหม่'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.berry,
-                        side: const BorderSide(color: AppColors.berry),
+                        side: BorderSide(color: AppColors.berry),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -726,7 +731,7 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Material(
-          color: Colors.white,
+          color: AppColors.card,
           borderRadius: BorderRadius.circular(18),
           child: InkWell(
             borderRadius: BorderRadius.circular(18),
@@ -838,6 +843,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       JournalService.instance.todayKey(),
                       controller.text,
                     );
+                    BadgeService.instance.evaluate();
                     if (!mounted) return;
                     setState(() {
                       _todayJournalText =
@@ -888,7 +894,7 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       },
       type: BottomNavigationBarType.fixed,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.card,
       selectedItemColor: AppColors.berry,
       unselectedItemColor: AppColors.slateSoft,
       items: items

@@ -1,27 +1,39 @@
 import 'package:flutter/material.dart';
+import 'app_palette.dart';
+import 'theme_controller.dart';
 
+/// สีที่ใช้ทั้งแอป — ค่าจริงมาจากธีม/โหมดที่ผู้ใช้เลือก (ดู [ThemeController])
+/// เป็น getter ธรรมดา (ไม่ใช่ const) เพื่อให้สลับธีมได้ทันที
 class AppColors {
   AppColors._();
 
-  static const canvas = Color(0xFFDAD5C9);
-  static const paper = Color(0xFFEFEDE7);
-  static const paperSoft = Color(0xFFE4E1D8);
+  static AppPalette get _p => ThemeController.instance.palette;
 
-  static const inkDeep = Color(0xFF262B3A);
-  static const inkDeep2 = Color(0xFF323851);
+  static Color get canvas => _p.canvas;
+  static Color get paper => _p.paper;
+  static Color get paperSoft => _p.paperSoft;
 
-  static const slate = Color(0xFF6B7A8F);
-  static const slateSoft = Color(0xFFAEB9C4);
+  /// พื้นผิวการ์ดสีสว่าง (เดิมคือ Colors.white)
+  static Color get card => _p.card;
 
-  static const berry = Color(0xFF9C4F63);
-  static const berrySoft = Color(0xFFE7CDD3);
+  /// สีตัวอักษร/ไอคอนบนปุ่มสี berry
+  static Color get onAccent => _p.onAccent;
 
-  static const gold = Color(0xFFB98F2E);
-  static const goldSoft = Color(0xFFEBD9AC);
+  static Color get inkDeep => _p.inkDeep;
+  static Color get inkDeep2 => _p.inkDeep2;
 
-  static const textStrong = Color(0xFF232620);
-  static const textMuted = Color(0xFF6F6C63);
+  static Color get slate => _p.slate;
+  static Color get slateSoft => _p.slateSoft;
 
-  static const textOnDark = Color(0xFFF1EDE3);
-  static const textOnDarkMuted = Color(0xFFB9BECB);
+  static Color get berry => _p.berry;
+  static Color get berrySoft => _p.berrySoft;
+
+  static Color get gold => _p.gold;
+  static Color get goldSoft => _p.goldSoft;
+
+  static Color get textStrong => _p.textStrong;
+  static Color get textMuted => _p.textMuted;
+
+  static Color get textOnDark => _p.textOnDark;
+  static Color get textOnDarkMuted => _p.textOnDarkMuted;
 }

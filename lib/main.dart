@@ -2,9 +2,11 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'firebase_options.dart';
 import 'theme/app_colors.dart';
+import 'theme/theme_controller.dart';
 import 'screens/home_screen.dart';
 import 'screens/fake_call_screen.dart';
 import 'services/fake_call_service.dart';
+import 'services/app_messenger.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 
@@ -25,25 +27,73 @@ void main() async {
     },
   );
 
+  await ThemeController.instance.load();
+
   runApp(const IntrovertApp());
 }
 
-class IntrovertApp extends StatelessWidget {
+class IntrovertApp extends StatefulWidget {
   const IntrovertApp({super.key});
 
   @override
+  State<IntrovertApp> createState() => _IntrovertAppState();
+}
+
+class _IntrovertAppState extends State<IntrovertApp>
+    with WidgetsBindingObserver {
+  final _theme = ThemeController.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _theme.addListener(_onThemeChanged);
+  }
+
+  @override
+  void dispose() {
+    _theme.removeListener(_onThemeChanged);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangePlatformBrightness() => _theme.refreshFromSystem();
+
+  /// สีทั้งแอปอ่านจาก AppColors (ไม่ได้ผูกกับ Theme.of) จึงต้องสั่งให้ทุก widget
+  /// สร้างใหม่หลังสลับธีม
+  void _onThemeChanged() {
+    setState(() {});
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      void rebuild(Element el) {
+        el.markNeedsBuild();
+        el.visitChildren(rebuild);
+      }
+
+      WidgetsBinding.instance.rootElement?.visitChildren(rebuild);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final brightness = _theme.brightness;
+    final scheme = ColorScheme.fromSeed(
+      seedColor: AppColors.berry,
+      brightness: brightness,
+    ).copyWith(
+      surface: AppColors.paper,
+      primary: AppColors.berry,
+    );
     return MaterialApp(
       navigatorKey: navigatorKey,
+      scaffoldMessengerKey: appMessengerKey,
       title: 'Introverter',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
+        brightness: brightness,
         scaffoldBackgroundColor: AppColors.paper,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.inkDeep,
-          background: AppColors.paper,
-        ),
+        colorScheme: scheme,
       ),
       home: const HomeScreen(),
     );

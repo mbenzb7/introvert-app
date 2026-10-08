@@ -113,7 +113,7 @@ class _EnergySummaryCardState extends State<EnergySummaryCard> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
@@ -175,7 +175,7 @@ class _EnergySummaryCardState extends State<EnergySummaryCard> {
       padding: const EdgeInsets.symmetric(vertical: 20),
       child: Column(
         children: [
-          const Icon(Icons.bar_chart_rounded, size: 40, color: AppColors.slateSoft),
+          Icon(Icons.bar_chart_rounded, size: 40, color: AppColors.slateSoft),
           const SizedBox(height: 10),
           Text(
             'ยังไม่มีข้อมูล เริ่มเก็บตั้งแต่ตอนนี้แล้ว\nกด "บันทึกการเข้าสังคม" ที่หน้าแรก กราฟจะค่อยๆ เติมให้',

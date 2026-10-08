@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/personality_quiz.dart';
+import '../services/badge_service.dart';
 import '../services/personality_quiz_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
@@ -59,6 +60,7 @@ class _PersonalityQuizScreenState extends State<PersonalityQuizScreen> {
     final answers = _answers.map((a) => a ?? 3).toList();
     final percent = PersonalityQuiz.percentFor(answers);
     final saved = await PersonalityQuizService.instance.saveResult(percent);
+    BadgeService.instance.evaluate();
     if (!mounted) return;
     setState(() {
       _saved = saved;
@@ -74,7 +76,7 @@ class _PersonalityQuizScreenState extends State<PersonalityQuizScreen> {
         backgroundColor: AppColors.paper,
         elevation: 0,
         scrolledUnderElevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.textStrong),
+        iconTheme: IconThemeData(color: AppColors.textStrong),
         title: Text('แบบทดสอบ Introvert–Extrovert', style: AppTextStyles.sectionHeading),
       ),
       body: _loading
@@ -98,7 +100,7 @@ class _PersonalityQuizScreenState extends State<PersonalityQuizScreen> {
             if (_index > 0)
               TextButton.icon(
                 onPressed: () => setState(() => _index--),
-                icon: const Icon(Icons.arrow_back_rounded, size: 16, color: AppColors.slate),
+                icon: Icon(Icons.arrow_back_rounded, size: 16, color: AppColors.slate),
                 label: Text('ย้อนกลับ', style: AppTextStyles.body),
               ),
           ],
@@ -109,7 +111,7 @@ class _PersonalityQuizScreenState extends State<PersonalityQuizScreen> {
             value: (_index + 1) / total,
             minHeight: 6,
             backgroundColor: AppColors.paperSoft,
-            valueColor: const AlwaysStoppedAnimation(AppColors.berry),
+            valueColor: AlwaysStoppedAnimation(AppColors.berry),
           ),
         ),
         const SizedBox(height: 28),
@@ -125,7 +127,7 @@ class _PersonalityQuizScreenState extends State<PersonalityQuizScreen> {
 
   Widget _option(int value, String label, bool isSelected) {
     return Material(
-      color: isSelected ? AppColors.berry : Colors.white,
+      color: isSelected ? AppColors.berry : AppColors.card,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -157,7 +159,7 @@ class _PersonalityQuizScreenState extends State<PersonalityQuizScreen> {
         Container(
           padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               colors: [AppColors.inkDeep, AppColors.inkDeep2],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,

@@ -54,6 +54,7 @@ class PersonalityQuizService {
   static final PersonalityQuizService instance = PersonalityQuizService._();
 
   static const _key = 'personality_quiz_result';
+  static const _keyCount = 'personality_quiz_count';
 
   Future<PersonalityResult?> getResult() async {
     final prefs = await SharedPreferences.getInstance();
@@ -71,12 +72,21 @@ class PersonalityQuizService {
   }
 
   /// บันทึกผลเมื่อทำแบบทดสอบ "เสร็จ" เท่านั้น (เลิกกลางทางไม่นับ จึงไม่เสียสิทธิ์)
+  /// จำนวนครั้งที่ทำแบบทดสอบจนจบ (ถ้าเคยทำก่อนเริ่มนับ ถือว่าอย่างน้อย 1 ครั้ง)
+  Future<int> getTakenCount() async {
+    final prefs = await SharedPreferences.getInstance();
+    final stored = prefs.getInt(_keyCount) ?? 0;
+    if (stored == 0 && prefs.getString(_key) != null) return 1;
+    return stored;
+  }
+
   Future<PersonalityResult> saveResult(int percent) async {
     final prefs = await SharedPreferences.getInstance();
     final n = DateTime.now();
     final date =
         '${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
     await prefs.setString(_key, jsonEncode({'percent': percent, 'takenAt': date}));
+    await prefs.setInt(_keyCount, (await getTakenCount()) + 1);
     return PersonalityResult(percent: percent, takenAt: date);
   }
 }

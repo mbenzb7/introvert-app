@@ -16,6 +16,7 @@ class CheckInService {
   static const _keyStreak = 'checkin_streak';
   static const _keyLastDate = 'checkin_last_date';
   static const _keyHistory = 'checkin_history';
+  static const _keyLongest = 'checkin_longest_streak';
 
   static const int daysPerTier = 10;
   static const int maxPointsPerDay = 5;
@@ -43,9 +44,12 @@ class CheckInService {
     final yesterday = keyFor(DateTime.now().subtract(const Duration(days: 1)));
     if (lastDate != today && lastDate != yesterday) streak = 0;
 
+    final storedLongest = prefs.getInt(_keyLongest) ?? 0;
+
     return CheckInState(
       points: points,
       streak: streak,
+      longestStreak: storedLongest > streak ? storedLongest : streak,
       checkedInToday: lastDate == today,
       history: history,
     );
@@ -69,6 +73,8 @@ class CheckInService {
 
     await prefs.setInt(_keyPoints, current.points + earned);
     await prefs.setInt(_keyStreak, newStreak);
+    final longest = newStreak > current.longestStreak ? newStreak : current.longestStreak;
+    await prefs.setInt(_keyLongest, longest);
     await prefs.setString(_keyLastDate, todayKey());
     await prefs.setString(_keyHistory, jsonEncode(trimmed));
 
@@ -76,12 +82,29 @@ class CheckInService {
       state: CheckInState(
         points: current.points + earned,
         streak: newStreak,
+        longestStreak: longest,
         checkedInToday: true,
         history: trimmed,
       ),
       earned: earned,
       alreadyCheckedIn: false,
     );
+  }
+
+  /// เพิ่มคะแนนสะสม (เช่น โบนัสจาก Badge)
+  Future<void> addPoints(int amount) async {
+    if (amount <= 0) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_keyPoints, (prefs.getInt(_keyPoints) ?? 0) + amount);
+  }
+
+  /// หักคะแนนสะสม (เช่น แลกธีม) คืน true ถ้าคะแนนพอและหักสำเร็จ
+  Future<bool> spendPoints(int amount) async {
+    final prefs = await SharedPreferences.getInstance();
+    final points = prefs.getInt(_keyPoints) ?? 0;
+    if (amount < 0 || points < amount) return false;
+    await prefs.setInt(_keyPoints, points - amount);
+    return true;
   }
 
   /// ล้างข้อมูลเช็คอินทั้งหมด (คะแนน, streak, ประวัติ) — ใช้ตอนทดสอบเท่านั้น
@@ -91,6 +114,7 @@ class CheckInService {
     await prefs.remove(_keyStreak);
     await prefs.remove(_keyLastDate);
     await prefs.remove(_keyHistory);
+    await prefs.remove(_keyLongest);
   }
 
   List<String> _readHistory(SharedPreferences prefs) {
@@ -107,12 +131,14 @@ class CheckInService {
 class CheckInState {
   final int points;
   final int streak;
+  final int longestStreak; // streak ที่ยาวที่สุดเท่าที่เคยทำได้
   final bool checkedInToday;
   final List<String> history; // วันที่ที่เช็คอิน รูปแบบ yyyy-MM-dd
 
   const CheckInState({
     required this.points,
     required this.streak,
+    required this.longestStreak,
     required this.checkedInToday,
     required this.history,
   });

@@ -22,7 +22,7 @@ class FakeCallScreen extends StatelessWidget {
                 backgroundColor: AppColors.inkDeep2,
                 child: Text(
                   callerName.isNotEmpty ? callerName[0] : '?',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 42,
                     color: AppColors.textOnDark,
                     fontWeight: FontWeight.w600,
@@ -32,14 +32,14 @@ class FakeCallScreen extends StatelessWidget {
               const SizedBox(height: 24),
               Text(
                 callerName,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textOnDark,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'กำลังโทรเข้า...',
                 style: TextStyle(
                   fontSize: 15,

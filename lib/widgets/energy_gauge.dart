@@ -71,7 +71,7 @@ class _EnergyGaugeState extends State<EnergyGauge>
                 children: [
                   Text(
                     '${(_animation.value * 100).round()}%',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textOnDark,
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
@@ -79,7 +79,7 @@ class _EnergyGaugeState extends State<EnergyGauge>
                   ),
                   Text(
                     widget.label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textOnDarkMuted,
                       fontSize: 11,
                     ),

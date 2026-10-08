@@ -63,7 +63,7 @@ class _PersonalityCardState extends State<PersonalityCard> {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(18),
       ),
       child: r == null ? _empty() : _filled(r),
@@ -80,7 +80,7 @@ class _PersonalityCardState extends State<PersonalityCard> {
             color: AppColors.berrySoft,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Icon(Icons.psychology_alt_rounded, color: AppColors.berry),
+          child: Icon(Icons.psychology_alt_rounded, color: AppColors.berry),
         ),
         const SizedBox(width: 14),
         Expanded(

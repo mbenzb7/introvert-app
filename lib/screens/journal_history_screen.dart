@@ -55,7 +55,7 @@ class _JournalHistoryScreenState extends State<JournalHistoryScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.card,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: AppColors.paperSoft),
                       ),

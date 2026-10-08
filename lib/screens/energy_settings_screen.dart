@@ -52,7 +52,7 @@ class _EnergySettingsScreenState extends State<EnergySettingsScreen> {
         backgroundColor: AppColors.paper,
         elevation: 0,
         scrolledUnderElevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.textStrong),
+        iconTheme: IconThemeData(color: AppColors.textStrong),
         title: Text('ตั้งค่าพลังงานทางสังคม', style: AppTextStyles.sectionHeading),
       ),
       body: s == null
@@ -111,14 +111,14 @@ class _EnergySettingsScreenState extends State<EnergySettingsScreen> {
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
                   onPressed: _resetDefaults,
-                  icon: const Icon(Icons.restart_alt_rounded, color: AppColors.berry),
+                  icon: Icon(Icons.restart_alt_rounded, color: AppColors.berry),
                   label: Text(
                     'คืนค่าเริ่มต้น',
                     style: AppTextStyles.body.copyWith(color: AppColors.berry),
                   ),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(46),
-                    side: const BorderSide(color: AppColors.berry),
+                    side: BorderSide(color: AppColors.berry),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
@@ -140,7 +140,7 @@ class _EnergySettingsScreenState extends State<EnergySettingsScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(

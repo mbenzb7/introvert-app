@@ -69,6 +69,10 @@ class SocialEnergyService {
   static const _keyPercent = 'social_energy_percent';
   static const _keyCount = 'social_energy_interaction_count';
   static const _keyHistory = 'social_energy_history';
+  static const _keyGoodDays = 'social_energy_good_days';
+
+  /// พลังงานตอนจบวันต้องมากกว่าค่านี้ถึงนับเป็น "วันที่พลังงานดี"
+  static const double goodDayThreshold = 0.70;
 
   static const _keyDrop = 'social_energy_setting_drop';
   static const _keyFirstRest = 'social_energy_setting_first_rest';
@@ -139,6 +143,13 @@ class SocialEnergyService {
     }
   }
 
+  /// จำนวนวัน (ที่จบแล้ว) ที่พลังงานเหลือเกิน 70% — วันไม่ต้องติดกัน
+  /// นับเฉพาะวันที่เปิดแอป และวันนี้จะถูกนับเมื่อเข้าสู่วันถัดไป
+  Future<int> getGoodDaysCount() async {
+    final prefs = await SharedPreferences.getInstance();
+    return (prefs.getStringList(_keyGoodDays) ?? const <String>[]).length;
+  }
+
   // ---------------- สถานะของวันนี้ ----------------
 
   /// อ่านค่าปัจจุบัน พร้อมรีเซ็ตให้เป็นวันใหม่ถ้าจำเป็น
@@ -149,7 +160,16 @@ class SocialEnergyService {
     final today = _todayKey();
 
     if (savedDate != today) {
-      // วันใหม่ -> รีเซ็ตพลังงานกลับเต็ม
+      // วันใหม่ -> ปิดบัญชีวันก่อนหน้า: ถ้าพลังงานตอนจบวันเกิน 70% นับเป็น 1 วันดี
+      if (savedDate != null) {
+        final lastPercent = prefs.getDouble(_keyPercent) ?? _startPercent;
+        if (lastPercent > goodDayThreshold) {
+          final days = (prefs.getStringList(_keyGoodDays) ?? <String>[]).toSet()
+            ..add(savedDate);
+          await prefs.setStringList(_keyGoodDays, days.toList());
+        }
+      }
+      // รีเซ็ตพลังงานกลับเต็ม
       await prefs.setString(_keyDate, today);
       await prefs.setDouble(_keyPercent, _startPercent);
       await prefs.setInt(_keyCount, 0);

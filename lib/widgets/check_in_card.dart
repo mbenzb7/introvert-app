@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../services/badge_service.dart';
 import '../services/check_in_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
@@ -40,8 +41,17 @@ class _CheckInCardState extends State<CheckInCard> {
       _busy = false;
     });
     if (!result.alreadyCheckedIn) {
+      final fresh = await BadgeService.instance.evaluate(notify: false);
+      var msg = 'เช็คอินแล้ว ได้ +${result.earned} คะแนน';
+      if (fresh.isNotEmpty) {
+        final names = fresh.map((b) => '"${b.title}"').join(', ');
+        final bonus = fresh.fold<int>(0, (a, b) => a + b.bonus);
+        msg += '\nได้ Badge ใหม่: $names +$bonus คะแนน';
+        await _load();
+      }
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('เช็คอินแล้ว ได้ +${result.earned} คะแนน')),
+        SnackBar(content: Text(msg)),
       );
     }
   }
@@ -73,7 +83,7 @@ class _CheckInCardState extends State<CheckInCard> {
       margin: const EdgeInsets.only(top: 14, bottom: 22),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
@@ -113,13 +123,13 @@ class _CheckInCardState extends State<CheckInCard> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.star_rounded,
+                    Icon(Icons.star_rounded,
                         size: 18, color: AppColors.gold),
                     const SizedBox(width: 4),
                     Text(
                       '${s?.points ?? 0}',
                       style: AppTextStyles.sectionHeading
-                          .copyWith(color: AppColors.inkDeep),
+                          .copyWith(color: AppColors.textStrong),
                     ),
                   ],
                 ),

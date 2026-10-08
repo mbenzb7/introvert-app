@@ -59,7 +59,7 @@ class _AuthScreenState extends State<AuthScreen> {
     return InputDecoration(
       labelText: label,
       filled: true,
-      fillColor: Colors.white,
+      fillColor: AppColors.card,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide.none,
@@ -76,14 +76,14 @@ class _AuthScreenState extends State<AuthScreen> {
         backgroundColor: AppColors.paper,
         elevation: 0,
         scrolledUnderElevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.textStrong),
+        iconTheme: IconThemeData(color: AppColors.textStrong),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Icon(Icons.person_rounded, size: 56, color: AppColors.berry),
+            Icon(Icons.person_rounded, size: 56, color: AppColors.berry),
             const SizedBox(height: 12),
             Text(
               _isRegisterMode ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ',
