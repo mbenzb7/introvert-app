@@ -80,6 +80,7 @@ const Map<String, String> kEnDict = {
   'การทำงาน': 'Work',
   'บทความ': 'Articles',
   '{} นาที': '{} min',
+  'อ่านแล้ว': 'Read',
   'กรุณากรอกอีเมลและรหัสผ่าน': 'Please enter your email and password',
   'สมัครแล้ว ส่งลิงก์ยืนยันไปที่ {} แล้ว ตรวจกล่องจดหมาย (รวมถึงสแปม) แล้วกดลิงก์เพื่อยืนยัน': 'Signed up! A verification link was sent to {}. Check your inbox (including spam) and tap the link to verify.',
   'สมัครสมาชิก': 'Sign up',

@@ -23,6 +23,23 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
 
   String _selected = _all;
 
+  @override
+  void initState() {
+    super.initState();
+    ArticleReadService.instance.readIds.addListener(_onReadChanged);
+    ArticleReadService.instance.load();
+  }
+
+  void _onReadChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    ArticleReadService.instance.readIds.removeListener(_onReadChanged);
+    super.dispose();
+  }
+
   /// สีการ์ดตามหมวด (พื้นหลัง, สีตัวอักษรหมวด)
   (Color, Color) _tintFor(String category) {
     switch (category) {
@@ -79,11 +96,11 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // เรียงจากใหม่ไปเก่า (ลำดับในรายการ = ลำดับที่ปล่อยบทความ)
+    final released = ArticleReleaseService.instance.visible.reversed;
     final visible = _selected == _all
-        ? ArticleReleaseService.instance.visible
-        : ArticleReleaseService.instance.visible
-            .where((a) => a.category == _selected)
-            .toList();
+        ? released.toList()
+        : released.where((a) => a.category == _selected).toList();
 
     return Scaffold(
       backgroundColor: AppColors.paper,
@@ -131,6 +148,7 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
 
   Widget _card(BuildContext context, Article article) {
     final (bg, accent) = _tintFor(article.category);
+    final isRead = ArticleReadService.instance.readIds.value.contains(article.id);
 
     return Material(
       color: bg,
@@ -187,6 +205,18 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
                     '${article.readMinutes} นาที',
                     style: TextStyle(fontSize: 11, color: accent),
                   ),
+                  if (isRead) ...[
+                    const Spacer(),
+                    Icon(Icons.check_circle_rounded, size: 14, color: accent),
+                    const SizedBox(width: 3),
+                    Text(
+                      'อ่านแล้ว',
+                      style: TextStyle(
+                          fontSize: 11,
+                          color: accent,
+                          fontWeight: FontWeight.w600),
+                    ),
+                  ],
                 ],
               ),
             ],

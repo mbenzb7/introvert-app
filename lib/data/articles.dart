@@ -682,7 +682,7 @@ class Articles {
   ];
 
   /// จำนวนบทความที่เปิดให้อ่านตั้งแต่เวอร์ชันแรก (ลำดับต้นของ [all])
-  static const int baseReleased = 27;
+  static const int baseReleased = 8;
 
   /// ปลดล็อกเพิ่มวันละกี่บทความ (นับวันแรกที่ใช้ฟีเจอร์นี้เป็นวันที่ 1)
   static const int perDay = 2;
