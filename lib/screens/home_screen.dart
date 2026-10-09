@@ -106,6 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _callerNameController.dispose();
     _customAmountController.dispose();
+    _articlesCanPop.dispose();
     super.dispose();
   }
 
@@ -158,7 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: _navIndex == 3
           ? const ProfileScreen()
           : _navIndex == 2
-              ? const ArticlesScreen()
+              ? _buildArticlesTab()
               : _navIndex == 1
                   ? ToolsScreen(
                       fakeCallSummary: 'จาก "$_callerName" • $_selectedDelayLabel',
@@ -922,6 +923,33 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // ---------------- Articles tab (nested navigator: แถบเมนูล่างอยู่ตอนอ่านบทความ) ----------------
+  final GlobalKey<NavigatorState> _articlesNavKey = GlobalKey<NavigatorState>();
+  final ValueNotifier<bool> _articlesCanPop = ValueNotifier(false);
+  late final _ArticlesNavObserver _articlesObserver =
+      _ArticlesNavObserver(() => _articlesCanPop.value =
+          _articlesNavKey.currentState?.canPop() ?? false);
+
+  Widget _buildArticlesTab() {
+    return ValueListenableBuilder<bool>(
+      valueListenable: _articlesCanPop,
+      builder: (context, canPopInner, child) => PopScope(
+        // กด Back ตอนอยู่ในบทความ → ปิดบทความก่อน (ไม่ออกจากแอป)
+        canPop: !canPopInner,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _articlesNavKey.currentState?.maybePop();
+        },
+        child: child!,
+      ),
+      child: Navigator(
+        key: _articlesNavKey,
+        observers: [_articlesObserver],
+        onGenerateRoute: (_) =>
+            MaterialPageRoute(builder: (_) => const ArticlesScreen()),
+      ),
+    );
+  }
+
   // ---------------- Bottom nav ----------------
   Widget _buildNavBar() {
     final items = [
@@ -934,6 +962,10 @@ class _HomeScreenState extends State<HomeScreen> {
     return BottomNavigationBar(
       currentIndex: _navIndex,
       onTap: (i) {
+        // กดแท็บบทความซ้ำตอนอ่านบทความอยู่ → กลับไปรายการบทความ
+        if (i == 2 && _navIndex == 2) {
+          _articlesNavKey.currentState?.popUntil((r) => r.isFirst);
+        }
         setState(() => _navIndex = i);
         if (i == 0) {
           // กลับมาหน้าแรก: โหลดข้อมูลใหม่ (เผื่อเปลี่ยนการตั้งค่าหรือข้อมูลจากแท็บอื่น)
@@ -950,4 +982,18 @@ class _HomeScreenState extends State<HomeScreen> {
           .toList(),
     );
   }
+}
+
+class _ArticlesNavObserver extends NavigatorObserver {
+  _ArticlesNavObserver(this.onChange);
+  final VoidCallback onChange;
+
+  void _notify() => WidgetsBinding.instance.addPostFrameCallback((_) => onChange());
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _notify();
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _notify();
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => _notify();
 }
