@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
@@ -5,6 +6,8 @@ import 'package:timezone/timezone.dart' as tz;
 class FakeCallService {
   FakeCallService._();
   static final FakeCallService instance = FakeCallService._();
+
+  static const _system = MethodChannel('introverter/system');
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -31,6 +34,40 @@ class FakeCallService {
     await androidImpl?.requestExactAlarmsPermission();
   }
 
+  /// ถ้าแอปถูกเปิดขึ้นมาจากแจ้งเตือนสายเข้า (ตอนแอปปิดอยู่/จอดับ) คืนชื่อผู้โทร
+  Future<String?> launchedByCall() async {
+    final details = await _plugin.getNotificationAppLaunchDetails();
+    if (details?.didNotificationLaunchApp != true) return null;
+    final payload = details?.notificationResponse?.payload;
+    if (payload == null || payload == checkInPayload) return null;
+    return payload;
+  }
+
+  /// เครื่อง Android 14+ ต้องเปิดสิทธิ์แจ้งเตือนเต็มจอ สายจึงจะเด้งขึ้นตอนจอดับ
+  Future<bool> canUseFullScreenIntent() async {
+    try {
+      return await _system.invokeMethod<bool>('canUseFullScreenIntent') ?? true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  /// เลิกให้แอปแสดงเหนือ Lock Screen (เรียกเมื่อจบสายปลอม)
+  Future<void> endCallMode() async {
+    try {
+      await _system.invokeMethod('endCallMode');
+    } catch (_) {}
+  }
+
+  Future<void> openFullScreenIntentSettings() async {
+    try {
+      await _system.invokeMethod('openFullScreenIntentSettings');
+    } catch (_) {}
+  }
+
+  /// ปิดแจ้งเตือนสายเข้า (เรียกเมื่อรับ/วางสาย)
+  Future<void> cancelFakeCall() => _plugin.cancel(0);
+
   Future<void> scheduleFakeCall({
     required Duration delay,
     required String callerName,
@@ -45,6 +82,10 @@ class FakeCallService {
       priority: Priority.high,
       fullScreenIntent: true,
       category: AndroidNotificationCategory.call,
+      ongoing: true,
+      autoCancel: false,
+      ticker: 'สายเรียกเข้า',
+      timeoutAfter: 120000,
       visibility: NotificationVisibility.public,
     );
 

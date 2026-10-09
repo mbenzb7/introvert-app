@@ -38,7 +38,20 @@ void main() async {
   await ArticleReleaseService.instance.load();
   CheckInReminderService.instance.refresh();
 
+  // แอปถูกปลุกด้วยสายเข้า (เช่น จอดับ/แอปถูกปิด): เปิดหน้าสายเข้าทันทีหลังเฟรมแรก
+  final coldCaller = await FakeCallService.instance.launchedByCall();
+
   runApp(const IntrovertApp());
+
+  if (coldCaller != null) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      navigatorKey.currentState?.push(
+        MaterialPageRoute(
+          builder: (_) => FakeCallScreen(callerName: coldCaller),
+        ),
+      );
+    });
+  }
 }
 
 class IntrovertApp extends StatefulWidget {

@@ -392,6 +392,32 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _onFakeCallPressed(BuildContext context) async {
     try {
+      final fsiOk = await FakeCallService.instance.canUseFullScreenIntent();
+      if (!fsiOk && context.mounted) {
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text('เปิดสิทธิ์แจ้งเตือนแบบเต็มจอ'),
+            content: Text(
+              'เพื่อให้สายเข้าเด้งขึ้นเต็มจอแม้ล็อกหน้าจออยู่ '
+              'กรุณาเปิดสิทธิ์ "แจ้งเตือนแบบเต็มจอ" ให้แอปนี้',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text('ไว้ทีหลัง'),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                  FakeCallService.instance.openFullScreenIntentSettings();
+                },
+                child: Text('ไปตั้งค่า'),
+              ),
+            ],
+          ),
+        );
+      }
       await FakeCallService.instance.scheduleFakeCall(
         delay: _selectedDelay,
         callerName: _callerName,
@@ -429,7 +455,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 left: 22,
                 right: 22,
                 top: 20,
-                bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 24,
+                bottom: (MediaQuery.of(sheetContext).viewInsets.bottom >
+                        MediaQuery.of(sheetContext).viewPadding.bottom
+                    ? MediaQuery.of(sheetContext).viewInsets.bottom
+                    : MediaQuery.of(sheetContext).viewPadding.bottom) +
+                24,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -652,7 +682,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 left: 22,
                 right: 22,
                 top: 20,
-                bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 24,
+                bottom: (MediaQuery.of(sheetContext).viewInsets.bottom >
+                        MediaQuery.of(sheetContext).viewPadding.bottom
+                    ? MediaQuery.of(sheetContext).viewInsets.bottom
+                    : MediaQuery.of(sheetContext).viewPadding.bottom) +
+                24,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -810,7 +844,11 @@ class _HomeScreenState extends State<HomeScreen> {
             left: 22,
             right: 22,
             top: 20,
-            bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 24,
+            bottom: (MediaQuery.of(sheetContext).viewInsets.bottom >
+                        MediaQuery.of(sheetContext).viewPadding.bottom
+                    ? MediaQuery.of(sheetContext).viewInsets.bottom
+                    : MediaQuery.of(sheetContext).viewPadding.bottom) +
+                24,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
