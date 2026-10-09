@@ -1,0 +1,6 @@
+# คัดลอกเป็น key.properties (ไฟล์จริงห้าม commit) แล้วแก้ค่าให้ตรงกับ keystore ของคุณ
+storePassword=รหัสผ่าน keystore
+keyPassword=รหัสผ่าน key
+keyAlias=introverter
+# ใส่ path เต็ม ใช้ / แทน \ เช่น D:/keys/introverter-release.jks
+storeFile=D:/keys/introverter-release.jks

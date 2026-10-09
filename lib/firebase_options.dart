@@ -51,12 +51,11 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBDJZJCIg4tXGSKhbWuOTZkKTg3-5OUmMA',
-    appId: '1:725774987320:android:ff7a5ced6583459f98b6cd',
+    appId: '1:725774987320:android:e22951166e59627698b6cd',
     messagingSenderId: '725774987320',
     projectId: 'introvert-app-mbenzb7-cac1c',
     storageBucket: 'introvert-app-mbenzb7-cac1c.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyDYqfVlkzOEVKNsyPX6YDwA6dfcw5ZHU78',
     appId: '1:725774987320:ios:a8f275c1c047e7f898b6cd',
