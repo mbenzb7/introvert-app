@@ -10,7 +10,8 @@ class ThemeController extends ChangeNotifier {
 
   static const _kMode = 'theme_mode'; // system | light | dark
   static const _kTheme = 'theme_id';
-  static const _kUnlocked = 'theme_unlocked';
+  // v2: เริ่มรายการธีมที่แลกแล้วใหม่ (ของเดิมมีธีมที่ถูกปลดล็อกอัตโนมัติจากช่วงทดสอบแบบฟรีปนอยู่)
+  static const _kUnlocked = 'theme_unlocked_v2';
 
   ThemeMode _mode = ThemeMode.system;
   String _themeId = AppThemes.defaultId;
@@ -56,12 +57,9 @@ class ThemeController extends ChangeNotifier {
     }
     final saved = prefs.getString(_kTheme) ?? AppThemes.defaultId;
     _unlocked = (prefs.getStringList(_kUnlocked) ?? const <String>[]).toSet();
-    // ธีมที่เคยเลือกไว้ก่อนมีระบบแลกคะแนน ให้ถือว่าเป็นของผู้ใช้แล้ว
-    if (AppThemes.exists(saved) && !isUnlocked(saved)) {
-      _unlocked.add(saved);
-      await prefs.setStringList(_kUnlocked, _unlocked.toList());
-    }
-    _themeId = AppThemes.exists(saved) ? saved : AppThemes.defaultId;
+    // ธีมที่เลือกไว้แต่ยังไม่ได้แลก (เช่น ราคาเปลี่ยนหลังเลือก) ให้กลับไปธีมตั้งต้น
+    final id = AppThemes.exists(saved) ? saved : AppThemes.defaultId;
+    _themeId = isUnlocked(id) ? id : AppThemes.defaultId;
   }
 
   /// โหลดค่าจากเครื่องใหม่แล้วแจ้งให้แอปวาดใหม่ (ใช้หลังซิงค์ข้อมูลจากบัญชี)

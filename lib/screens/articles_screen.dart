@@ -4,7 +4,6 @@ import '../services/article_read_service.dart';
 import '../services/article_release_service.dart';
 import '../services/badge_service.dart';
 import '../theme/app_colors.dart';
-import '../theme/theme_controller.dart';
 import '../theme/app_text_styles.dart';
 import '../data/articles.dart';
 import 'article_detail_screen.dart';
@@ -34,16 +33,11 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
       case 'การทำงาน':
         return (AppColors.paperSoft, AppColors.slate);
       default:
-        final dark = ThemeController.instance.brightness == Brightness.dark;
-        if (ThemeController.instance.themeId == 'superdark') {
-          // ธีมโมโน: ใช้เฉพาะเทา/ขาว/ดำ
-          return dark
-              ? (const Color(0xFF242424), const Color(0xFFBDBDBD))
-              : (const Color(0xFFEAEAEA), const Color(0xFF444444));
-        }
-        return dark
-            ? (const Color(0xFF25312E), const Color(0xFF7FB5A6))
-            : (const Color(0xFFD9E3E0), const Color(0xFF4F7A70));
+        // หมวดที่ 4 (ดูแลตัวเอง): ผสมจากสีของธีมปัจจุบัน ให้ต่างจาก 3 หมวดแรกแต่ยังอยู่ในโทนเดียวกัน
+        return (
+          Color.lerp(AppColors.card, AppColors.slateSoft, .45)!,
+          Color.lerp(AppColors.slate, AppColors.textStrong, .35)!,
+        );
     }
   }
 
@@ -75,7 +69,7 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
             labelStyle: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: selected ? Colors.white : AppColors.textStrong,
+              color: selected ? AppColors.onAccent : AppColors.textStrong,
             ),
           );
         },

@@ -30,7 +30,7 @@ class AppThemes {
 
   static const defaultId = 'berry';
 
-  static final List<AppThemeDef> all = [
+  static final List<AppThemeDef> _base = [
     const AppThemeDef(
       id: 'superdark',
       name: 'โมโน นัวร์',
@@ -77,7 +77,7 @@ class AppThemes {
     ),
     AppThemeDef(
       id: 'berry',
-      name: 'โรส ควอตซ์',
+      name: 'ดารา ดัสก์',
       description: 'ชมพูกุหลาบนุ่มๆ ธีมตั้งต้น',
       cost: 0,
       light: AppPalette.lightBase,
@@ -85,7 +85,7 @@ class AppThemes {
     ),
     AppThemeDef(
       id: 'sage',
-      name: 'เอเมอรัลด์ มิสต์',
+      name: 'ลูน่า มิสต์',
       description: 'เขียวมรกตสงบๆ เหมือนนั่งในสวน',
       cost: 0,
       light: AppPalette.lightBase.copyWith(
@@ -109,9 +109,9 @@ class AppThemes {
     ),
     AppThemeDef(
       id: 'ocean',
-      name: 'ซาฟไฟร์ เบย์',
+      name: 'ออร์บิท ลากูน',
       description: 'ฟ้าไพลินเย็นๆ ให้ใจนิ่ง',
-      cost: 25,
+      cost: 150,
       light: AppPalette.lightBase.copyWith(
         paper: const Color(0xFFE9EEF1),
         paperSoft: const Color(0xFFDAE3E8),
@@ -135,7 +135,7 @@ class AppThemes {
       id: 'lavender',
       name: 'ไลแลค ดรีม',
       description: 'ม่วงอเมทิสต์ละมุนๆ',
-      cost: 25,
+      cost: 150,
       light: AppPalette.lightBase.copyWith(
         paper: const Color(0xFFEEECF3),
         paperSoft: const Color(0xFFE2DEEC),
@@ -159,7 +159,7 @@ class AppThemes {
       id: 'peach',
       name: 'เมโลว์ ซันเซ็ต',
       description: 'ส้มอำพันอบอุ่นยามเย็น',
-      cost: 25,
+      cost: 150,
       light: AppPalette.lightBase.copyWith(
         paper: const Color(0xFFF3ECE5),
         paperSoft: const Color(0xFFEADFD3),
@@ -183,7 +183,7 @@ class AppThemes {
       id: 'magic',
       name: 'มิดไนท์ เมจิก',
       description: 'แดงเลือดหมูกับทองบนกระดาษเก่า ให้ฟีลห้องสมุดเวทมนตร์ยามค่ำ',
-      cost: 50,
+      cost: 300,
       light: AppPalette.lightBase.copyWith(
         paper: const Color(0xFFF2EAD6),
         paperSoft: const Color(0xFFE7DCC0),
@@ -208,38 +208,10 @@ class AppThemes {
       ),
     ),
     AppThemeDef(
-      id: 'ironman',
-      name: 'รูบี้ โกลด์',
-      description: 'แดงทับทิมกับทองเมทัลลิกบนพื้นเทาเหล็ก',
-      cost: 50,
-      light: AppPalette.lightBase.copyWith(
-        paper: const Color(0xFFEBECEE),
-        paperSoft: const Color(0xFFDCDEE2),
-        canvas: const Color(0xFFC7CAD0),
-        inkDeep: const Color(0xFF2A1114),
-        inkDeep2: const Color(0xFF45191E),
-        berry: const Color(0xFFC4252B),
-        berrySoft: const Color(0xFFF3D2D3),
-        gold: const Color(0xFFC79A1B),
-        goldSoft: const Color(0xFFF1E0A5),
-      ),
-      dark: AppPalette.darkBase.copyWith(
-        paper: const Color(0xFF16181C),
-        paperSoft: const Color(0xFF22252B),
-        canvas: const Color(0xFF0E1013),
-        inkDeep: const Color(0xFF3A1519),
-        inkDeep2: const Color(0xFF52201F),
-        berry: const Color(0xFFE0393F),
-        berrySoft: const Color(0xFF4D2023),
-        gold: const Color(0xFFE3B735),
-        goldSoft: const Color(0xFF4A3F1B),
-      ),
-    ),
-    AppThemeDef(
       id: 'captain',
       name: 'สตาร์ไลท์ เซนทิเนล',
       description: 'น้ำเงินกรมท่ากับแดงเข้ม และฟ้าเหล็กเหมือนแสงดาว',
-      cost: 50,
+      cost: 300,
       light: AppPalette.lightBase.copyWith(
         paper: const Color(0xFFEBEEF4),
         paperSoft: const Color(0xFFDCE1EC),
@@ -264,38 +236,10 @@ class AppThemes {
       ),
     ),
     AppThemeDef(
-      id: 'redtide',
-      name: 'คริมสัน เอ็มเบอร์',
-      description: 'แดงสดกับดำและเหลืองประกายไฟ',
-      cost: 50,
-      light: AppPalette.lightBase.copyWith(
-        paper: const Color(0xFFF4EFEE),
-        paperSoft: const Color(0xFFE9E1DF),
-        canvas: const Color(0xFFD9CECB),
-        inkDeep: const Color(0xFF1C1C1C),
-        inkDeep2: const Color(0xFF333333),
-        berry: const Color(0xFFD01F1A),
-        berrySoft: const Color(0xFFF5D3D1),
-        gold: const Color(0xFFC9A400),
-        goldSoft: const Color(0xFFF5E8A0),
-      ),
-      dark: AppPalette.darkBase.copyWith(
-        paper: const Color(0xFF151314),
-        paperSoft: const Color(0xFF221E1F),
-        canvas: const Color(0xFF0D0B0C),
-        inkDeep: const Color(0xFF2C2728),
-        inkDeep2: const Color(0xFF403A3B),
-        berry: const Color(0xFFE5413B),
-        berrySoft: const Color(0xFF4E2321),
-        gold: const Color(0xFFF0CC1A),
-        goldSoft: const Color(0xFF4A421A),
-      ),
-    ),
-    AppThemeDef(
       id: 'goldblue',
       name: 'รอยัล ซันไรส์',
       description: 'น้ำเงินรอยัลกับเหลืองทองสดใสเหมือนรุ่งอรุณ',
-      cost: 50,
+      cost: 150,
       light: AppPalette.lightBase.copyWith(
         paper: const Color(0xFFF1F1EA),
         paperSoft: const Color(0xFFE4E5DA),
@@ -319,7 +263,223 @@ class AppThemes {
         goldSoft: const Color(0xFF4A3D14),
       ),
     ),
+    AppThemeDef(
+      id: 'aurora',
+      name: 'ออโรร่า ทไวไลท์',
+      description: 'เขียวน้ำทะเลเรืองแสงกับม่วงอเมทิสต์บนฟ้ายามค่ำ เหมือนแสงเหนือ',
+      cost: 300,
+      light: AppPalette.lightBase.copyWith(
+        paper: const Color(0xFFEAF3F2),
+        paperSoft: const Color(0xFFD9E8E7),
+        canvas: const Color(0xFFC3D7D6),
+        inkDeep: const Color(0xFF0B2B3A),
+        inkDeep2: const Color(0xFF124559),
+        berry: const Color(0xFF0E8C86),
+        berrySoft: const Color(0xFFC8E8E4),
+        gold: const Color(0xFF7A5CC8),
+        goldSoft: const Color(0xFFDDD3F3),
+      ),
+      dark: AppPalette.darkBase.copyWith(
+        paper: const Color(0xFF0B1418),
+        paperSoft: const Color(0xFF16252B),
+        canvas: const Color(0xFF070D10),
+        inkDeep: const Color(0xFF0E3B4A),
+        inkDeep2: const Color(0xFF15546A),
+        berry: const Color(0xFF2FD1C2),
+        berrySoft: const Color(0xFF123A3A),
+        gold: const Color(0xFFA68BFF),
+        goldSoft: const Color(0xFF2D2748),
+      ),
+    ),
+    AppThemeDef(
+      id: 'jade',
+      name: 'เจด คอปเปอร์',
+      description: 'เขียวหยกลึกกับทองแดงอุ่นๆ บนพื้นงาช้าง ดูหรูและสงบ',
+      cost: 300,
+      light: AppPalette.lightBase.copyWith(
+        paper: const Color(0xFFF4F1E8),
+        paperSoft: const Color(0xFFE9E4D4),
+        canvas: const Color(0xFFD8D1BC),
+        inkDeep: const Color(0xFF0F2E26),
+        inkDeep2: const Color(0xFF184236),
+        berry: const Color(0xFF1E7A5C),
+        berrySoft: const Color(0xFFCDE6DC),
+        gold: const Color(0xFFB4693A),
+        goldSoft: const Color(0xFFF0D3BE),
+      ),
+      dark: AppPalette.darkBase.copyWith(
+        paper: const Color(0xFF0C1613),
+        paperSoft: const Color(0xFF182622),
+        canvas: const Color(0xFF070E0C),
+        inkDeep: const Color(0xFF123D31),
+        inkDeep2: const Color(0xFF1B5645),
+        berry: const Color(0xFF3DBE92),
+        berrySoft: const Color(0xFF1B3A31),
+        gold: const Color(0xFFE08A52),
+        goldSoft: const Color(0xFF4A2F1E),
+      ),
+    ),
   ];
+
+  // ---------------- ธีมโทนสีล้วน ----------------
+  // ทุกสีในธีมมาจากเฉดเดียว (hue เดียว) ไล่จากอ่อนไปเข้ม ทั้งโหมดสว่างและมืด
+
+  static double _c(double v) => v < 0 ? 0 : (v > 1 ? 1 : v);
+
+  static Color _hsl(double hue, double sat, double l) =>
+      HSLColor.fromAHSL(1, hue, _c(sat), _c(l)).toColor();
+
+  static Color _onFor(Color accent) =>
+      accent.computeLuminance() > 0.45 ? const Color(0xFF1A1A1A) : Colors.white;
+
+  static AppThemeDef _mono({
+    required String id,
+    required String name,
+    required String description,
+    required double hue,
+    required double sat,
+    int cost = 75,
+    double accentL = 0.42,
+    double darkAccentL = 0.62,
+    double lightPaperL = 0.94,
+    double lightInkL = 0.17,
+    double darkPaperL = 0.08,
+  }) {
+    Color l(double s, double light) => _hsl(hue, s, light);
+
+    final accent = l(sat, accentL);
+    final secondary = l(sat, accentL + 0.12);
+    final light = AppPalette(
+      canvas: l(sat * 0.45, lightPaperL - 0.11),
+      paper: l(sat * 0.55, lightPaperL),
+      paperSoft: l(sat * 0.50, lightPaperL - 0.05),
+      card: l(sat * 0.40, 0.985),
+      onAccent: _onFor(accent),
+      inkDeep: l(sat * 0.60, lightInkL),
+      inkDeep2: l(sat * 0.55, lightInkL + 0.09),
+      slate: l(sat * 0.30, 0.46),
+      slateSoft: l(sat * 0.35, 0.72),
+      berry: accent,
+      berrySoft: l(sat, 0.86),
+      gold: secondary,
+      goldSoft: l(sat, 0.80),
+      textStrong: l(sat * 0.40, 0.12),
+      textMuted: l(sat * 0.20, 0.40),
+      textOnDark: l(sat * 0.30, 0.95),
+      textOnDarkMuted: l(sat * 0.20, 0.75),
+    );
+
+    final darkAccent = l(sat, darkAccentL);
+    final dark = AppPalette(
+      canvas: l(sat * 0.50, darkPaperL - 0.03),
+      paper: l(sat * 0.50, darkPaperL),
+      paperSoft: l(sat * 0.45, darkPaperL + 0.06),
+      card: l(sat * 0.45, darkPaperL + 0.04),
+      onAccent: _onFor(darkAccent),
+      inkDeep: l(sat * 0.60, 0.20),
+      inkDeep2: l(sat * 0.55, 0.28),
+      slate: l(sat * 0.30, 0.66),
+      slateSoft: l(sat * 0.30, 0.28),
+      berry: darkAccent,
+      berrySoft: l(sat * 0.70, 0.22),
+      gold: l(sat, darkAccentL + 0.12),
+      goldSoft: l(sat * 0.70, 0.25),
+      textStrong: l(sat * 0.30, 0.92),
+      textMuted: l(sat * 0.15, 0.66),
+      textOnDark: l(sat * 0.30, 0.95),
+      textOnDarkMuted: l(sat * 0.20, 0.75),
+    );
+
+    return AppThemeDef(
+      id: id,
+      name: name,
+      description: description,
+      cost: cost,
+      light: light,
+      dark: dark,
+    );
+  }
+
+  static final List<AppThemeDef> monoThemes = [
+    _mono(
+      id: 'mono_purple',
+      name: 'อเมทิสต์ เวลเวท',
+      description: 'ม่วงอ่อนไปจนเข้ม',
+      hue: 272,
+      sat: 0.45,
+      accentL: 0.46,
+    ),
+    _mono(
+      id: 'mono_blue',
+      name: 'ซาฟไฟร์ สกาย',
+      description: 'น้ำเงินอ่อนไปจนเข้ม',
+      hue: 216,
+      sat: 0.55,
+    ),
+    _mono(
+      id: 'mono_green',
+      name: 'เอเมอรัลด์ ไอวี่',
+      description: 'เขียวอ่อนไปจนเข้ม',
+      hue: 140,
+      sat: 0.38,
+      accentL: 0.34,
+    ),
+    _mono(
+      id: 'mono_yellow',
+      name: 'ซิทริน ซันไลท์',
+      description: 'เหลืองอ่อนไปจนเข้ม',
+      hue: 48,
+      sat: 0.85,
+      accentL: 0.36,
+      darkAccentL: 0.60,
+    ),
+    _mono(
+      id: 'mono_orange',
+      name: 'อำพัน ฮันนี่',
+      description: 'ส้มอ่อนไปจนเข้ม',
+      hue: 24,
+      sat: 0.80,
+      accentL: 0.42,
+      darkAccentL: 0.58,
+    ),
+    _mono(
+      id: 'mono_red',
+      name: 'การ์เน็ต ไวน์',
+      description: 'แดงอ่อนไปจนเข้ม',
+      hue: 356,
+      sat: 0.62,
+      accentL: 0.44,
+    ),
+    _mono(
+      id: 'mono_pink',
+      name: 'โรส ควอตซ์',
+      description: 'ชมพูอ่อนไปจนเข้ม',
+      hue: 334,
+      sat: 0.60,
+      accentL: 0.46,
+      darkAccentL: 0.68,
+    ),
+    _mono(
+      id: 'mono_brown',
+      name: 'ไทเกอร์อาย โกโก้',
+      description: 'น้ำตาลอ่อนไปจนเข้ม',
+      hue: 26,
+      sat: 0.38,
+      accentL: 0.34,
+      darkAccentL: 0.58,
+    ),
+  ];
+
+  /// เรียงตามราคาน้อยไปมาก (ราคาเท่ากันคงลำดับตามที่ประกาศไว้)
+  static final List<AppThemeDef> all = () {
+    final list = [..._base, ...monoThemes];
+    final order = {for (var i = 0; i < list.length; i++) list[i].id: i};
+    list.sort((a, b) {
+      final byCost = a.cost.compareTo(b.cost);
+      return byCost != 0 ? byCost : order[a.id]!.compareTo(order[b.id]!);
+    });
+    return list;
+  }();
 
   static bool exists(String id) => all.any((t) => t.id == id);
 
