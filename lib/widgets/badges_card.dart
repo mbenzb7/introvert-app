@@ -64,8 +64,9 @@ class _BadgesCardState extends State<BadgesCard> {
               ),
               const SizedBox(height: 12),
               LayoutBuilder(builder: (context, c) {
-                const size = 36.0, gap = 8.0, maxRows = 3;
-                final perRow = ((c.maxWidth + gap) / (size + gap)).floor();
+                // 6 คอลัมน์เสมอ: ขนาดเหรียญปรับตามความกว้างการ์ด ชิดซ้าย-ขวาเท่ากัน
+                const perRow = 6, gap = 8.0, maxRows = 3;
+                final size = (c.maxWidth - gap * (perRow - 1)) / perRow;
                 final slots = perRow * maxRows;
                 // ที่ได้แล้ว (ใหม่สุดก่อน) แล้วตามด้วยที่ยังไม่ได้ตามลำดับ
                 final got = kBadges

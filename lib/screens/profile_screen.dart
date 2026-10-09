@@ -137,8 +137,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
         scrolledUnderElevation: 0,
         title: Text('โปรไฟล์', style: AppTextStyles.sectionHeading),
       ),
-      body: ListView(
+      // ใช้ SingleChildScrollView + Column (สร้างครบทุกการ์ดครั้งเดียว) แทน ListView แบบ lazy
+      // เพราะการ์ดที่โหลดข้อมูลแล้วความสูงเปลี่ยน จะทำให้หน้าเด้งตอนเลื่อนขึ้น
+      body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(22, 8, 22, 28),
+        child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const _AccountCard(),
           const VerifyEmailCard(),
@@ -220,6 +224,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             },
           ),
         ],
+        ),
       ),
     );
   }
