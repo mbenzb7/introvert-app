@@ -4,7 +4,7 @@
 ปุ่มฉุกเฉิน, บันทึกประจำวัน, บทความ, Badge, ธีมสี และซิงค์ข้อมูลกับบัญชี
 
 > ชื่อที่ผู้ใช้เห็นคือ **Introverter** ส่วน id ภายในยังเป็น `introvert_app`
-> (ชื่อแพ็กเกจ `pubspec.yaml`, `applicationId` = `com.example.introvert_app`)
+> (ชื่อแพ็กเกจ `pubspec.yaml`, `applicationId` = `com.mbenzb.introverter`)
 
 ## เริ่มต้นใช้งาน
 
@@ -109,7 +109,7 @@ org.gradle.parallel=false
 - บุคลิกภาพล่าสุด, รูปโปรไฟล์ (เก็บในเครื่อง), สรุปการเข้าสังคมย้อนหลัง (7 วัน/30 วัน/12 เดือน), สถิติ Journal และการใช้ปุ่มฉุกเฉิน
 - **Badge**: ราว 70 เหรียญ ตามเช็คอินต่อเนื่อง, ผลทดสอบ, ปุ่มฉุกเฉิน, โทรปลอม, วันพลังงานเกิน 70%, วันที่เขียนบันทึก,
   จำนวนแบบทดสอบ และบทความที่อ่านไม่ซ้ำ ได้คะแนนโบนัสเมื่อปลดล็อก (`lib/services/badge_service.dart`, `lib/screens/badges_screen.dart`)
-- **ธีม**: โหมดมืด/สว่าง และธีมสี 11 ธีม (ฟรี 3 ธีม: โมโน นัวร์, โรส ควอตซ์, เอเมอรัลด์ มิสต์ ที่เหลือแลกด้วยคะแนน)
+- **ธีม**: โหมดมืด/สว่าง และธีมสี 19 ธีม (รวมชุดโทนสีล้วนตามอัญมณี 8 ธีม ธีมที่เหลือแลกด้วยคะแนนเช็คอิน)
   ตั้ง `ThemeController.unlockAllForTesting = true` เพื่อปลดล็อกทุกธีมตอนทดลอง (`lib/theme/`, `lib/screens/theme_screen.dart`)
 - **ซิงค์กับบัญชี**: ข้อมูลหลักและบันทึกประจำวันซิงค์ผ่าน Cloud Firestore (merge 3 ทาง) ซิงค์เมื่อพับแอป/กลับเข้าแอป
   ต้องยืนยันอีเมลแล้วจึงซิงค์ได้ (`lib/services/sync_service.dart`)
@@ -141,8 +141,16 @@ org.gradle.parallel=false
 
 ## ที่ยังต้องต่อยอด
 
-- เตรียมปล่อยแอป: เปลี่ยน `com.example.*` เป็น id จริง, ตั้งค่า signing, เพิ่ม SHA ของ release ใน Firebase
+- ปล่อยผ่าน Google Play (ต้องใช้ AAB: `flutter build appbundle`, ค่าสมัคร $25, privacy policy)
 - แลกคะแนนเช็คอินกับธีม/วอลเปเปอร์ (ตอนนี้ปลดล็อกธีมทั้งหมดเพื่อทดสอบ)
 - Conversation Starter แบบใส่หัวข้อเอง (เวอร์ชัน Pro)
 - เพิ่มบทความในคลัง (ตอนนี้ 56 เรื่อง พอสำหรับปลดล็อกวันละ 2 เรื่องไปอีก ~15 วัน แล้วจะครบ) และเพิ่มภาษาอื่นนอกจากไทย/อังกฤษ
 
+
+## สร้างไฟล์ APK สำหรับแจก
+
+1. สร้าง keystore (ครั้งเดียว เก็บสำรองไว้ 2 ที่ และห้าม commit):
+   `keytool -genkey -v -keystore D:\keys\introverter-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias introverter`
+2. คัดลอก `android/key.properties.example` เป็น `android/key.properties` แล้วกรอกรหัสผ่าน/พาธ
+3. เพิ่มแอป Android `com.mbenzb.introverter` ใน Firebase พร้อม SHA-1/SHA-256 ของ debug และ release key แล้วโหลด `google-services.json` ใหม่ + รัน `flutterfire configure`
+4. `flutter build apk --release` → `build/app/outputs/flutter-apk/app-release.apk`

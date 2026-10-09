@@ -9,6 +9,7 @@ import '../services/auth_service.dart';
 import '../services/journal_service.dart';
 import '../services/panic_stats_service.dart';
 import '../services/profile_photo_service.dart';
+import '../services/sync_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/badges_card.dart';
@@ -239,7 +240,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       ),
     );
-    if (ok == true) await AuthService.instance.signOut();
+    if (ok == true) {
+      // ส่งข้อมูลล่าสุด (รวมรูปโปรไฟล์) ขึ้นบัญชีก่อนออก ไม่งั้นสลับบัญชีแล้วของที่ยังไม่ซิงค์จะหาย
+      await SyncService.instance.flush();
+      await AuthService.instance.signOut();
+    }
   }
 
   Widget _heading(String text) {
@@ -389,6 +394,13 @@ class _AccountCardState extends State<_AccountCard> {
   void initState() {
     super.initState();
     _loadPhoto();
+    ProfilePhotoService.instance.changed.addListener(_loadPhoto);
+  }
+
+  @override
+  void dispose() {
+    ProfilePhotoService.instance.changed.removeListener(_loadPhoto);
+    super.dispose();
   }
 
   Future<void> _loadPhoto() async {
@@ -401,7 +413,10 @@ class _AccountCardState extends State<_AccountCard> {
     try {
       final path = await ProfilePhotoService.instance.pick(source);
       if (!mounted) return;
-      if (path != null) setState(() => _photoPath = path);
+      if (path != null) {
+        setState(() => _photoPath = path);
+        SyncService.instance.syncNow();
+      }
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -412,6 +427,7 @@ class _AccountCardState extends State<_AccountCard> {
 
   Future<void> _removePhoto() async {
     await ProfilePhotoService.instance.clear();
+    SyncService.instance.syncNow();
     if (!mounted) return;
     setState(() => _photoPath = null);
   }

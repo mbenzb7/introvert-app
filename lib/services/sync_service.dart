@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/theme_controller.dart';
 import 'auth_service.dart';
+import 'profile_photo_service.dart';
 
 enum SyncState { idle, syncing, ok, error }
 
@@ -48,7 +49,7 @@ class SyncService {
   ];
   static const _setKeys = [
     'articles_read_ids',
-    'theme_unlocked',
+    'theme_unlocked_v2',
     'social_energy_good_days',
   ];
   static const _mapMaxKeys = ['social_energy_history', 'panic_usage_history'];
@@ -75,6 +76,7 @@ class SyncService {
     'fake_call_custom_unit',
     'theme_mode',
     'theme_id',
+    ProfilePhotoService.kB64,
   ];
   static const _journalKey = 'journal_entries';
   static const _doubleKeys = {'social_energy_percent', 'social_energy_setting_drop'};
@@ -115,6 +117,15 @@ class SyncService {
   }
 
   // ---------- ซิงค์ ----------
+
+  /// ซิงค์ให้เสร็จก่อนทำอะไรที่ทำให้ข้อมูลในเครื่องถูกล้าง (เช่น ออกจากระบบ/สลับบัญชี)
+  /// ถ้ากำลังซิงค์อยู่จะรอให้จบก่อน แล้วซิงค์อีกรอบเพื่อให้ได้ข้อมูลล่าสุด
+  Future<void> flush() async {
+    for (var i = 0; i < 100 && _running; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    await syncNow();
+  }
 
   Future<void> syncNow() async {
     final user = FirebaseAuth.instance.currentUser;
@@ -161,6 +172,7 @@ class SyncService {
   Future<void> _doSync(String uid) async {
     final prefs = await SharedPreferences.getInstance();
     final before = '${prefs.getString('theme_id')}|${prefs.getString('theme_mode')}';
+    final photoBefore = prefs.getString(ProfilePhotoService.kB64);
 
     // เปลี่ยนบัญชีบนเครื่องเดิม: ข้อมูลในเครื่องเป็นของบัญชีก่อนหน้า (ซิงค์เก็บไว้ใน cloud แล้ว) → ล้างก่อนดึง
     final savedUid = prefs.getString(_kUid);
@@ -170,6 +182,7 @@ class SyncService {
         await prefs.remove(k);
       }
       await prefs.remove(_kBase);
+      await ProfilePhotoService.instance.resetLocal();
     } else {
       base = _decodeMap(prefs.getString(_kBase));
     }
@@ -225,6 +238,11 @@ class SyncService {
     // ธีมอาจถูกอัปเดตจากเครื่องอื่น → โหลดใหม่ถ้าเปลี่ยน
     final after = '${prefs.getString('theme_id')}|${prefs.getString('theme_mode')}';
     if (before != after) await ThemeController.instance.reload();
+
+    // รูปโปรไฟล์อาจถูกเปลี่ยน/ลบจากเครื่องอื่น → แจ้งหน้าโปรไฟล์ให้โหลดใหม่
+    if (photoBefore != prefs.getString(ProfilePhotoService.kB64)) {
+      ProfilePhotoService.instance.changed.value++;
+    }
   }
 
   // ---------- รวมข้อมูล ----------
