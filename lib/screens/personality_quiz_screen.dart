@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../l10n/app_lang.dart';
 import '../data/personality_quiz.dart';
 import '../services/badge_service.dart';
 import '../services/personality_quiz_service.dart';

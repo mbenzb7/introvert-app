@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../l10n/app_lang.dart';
 import '../services/app_messenger.dart';
 import '../services/auth_service.dart';
 import '../theme/app_colors.dart';
@@ -84,7 +85,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   InputDecoration _decoration(String label, {Widget? suffix}) {
     return InputDecoration(
-      labelText: label,
+      labelText: tr(label),
       filled: true,
       fillColor: AppColors.card,
       border: OutlineInputBorder(

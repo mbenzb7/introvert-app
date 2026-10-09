@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../l10n/app_lang.dart';
 import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -48,6 +49,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
+  Future<void> _pickLanguage() async {
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.card,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final entry in const [('th', 'ไทย'), ('en', 'English')])
+              ListTile(
+                title: Text(entry.$2, style: AppTextStyles.body),
+                trailing: AppLang.instance.code == entry.$1
+                    ? Icon(Icons.check_rounded, color: AppColors.berry)
+                    : null,
+                onTap: () => Navigator.of(ctx).pop(entry.$1),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked != null) {
+      await AppLang.instance.set(picked);
+    }
+  }
+
   void _snack(String message) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
@@ -60,7 +86,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       return;
     }
     final text = await JournalService.instance.exportAsText();
-    await Clipboard.setData(ClipboardData(text: text));
+    await Clipboard.setData(ClipboardData(text: tr(text)));
     if (!mounted) return;
     _snack('คัดลอกบันทึก ${stats.totalEntries} วัน แล้ว นำไปวางในโน้ตหรือแชทเพื่อเก็บไว้ได้');
   }
@@ -131,6 +157,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const ThemeScreen()),
             ),
+          ),
+          const SizedBox(height: 10),
+          _actionCard(
+            icon: Icons.language_rounded,
+            title: 'ภาษา / Language',
+            subtitle: AppLang.instance.isEn ? 'English' : 'ไทย',
+            onTap: _pickLanguage,
           ),
           const SizedBox(height: 10),
           _actionCard(

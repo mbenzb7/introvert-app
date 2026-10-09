@@ -1,5 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../l10n/app_lang.dart';
+import '../data/greetings.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/energy_gauge.dart';
@@ -190,14 +192,8 @@ class _HomeScreenState extends State<HomeScreen> {
   // ---------------- Greeting ----------------
   /// คำทักทายตามช่วงเวลาจริง
   /// 05:00-10:59 เช้า, 11:00-12:59 เที่ยง, 13:00-16:59 บ่าย, 17:00-20:59 เย็น, 21:00-04:59 ดึก
-  String _greetingText() {
-    final hour = DateTime.now().hour;
-    if (hour >= 5 && hour < 11) return 'สวัสดีตอนเช้า';
-    if (hour >= 11 && hour < 13) return 'สวัสดีตอนเที่ยง';
-    if (hour >= 13 && hour < 17) return 'สวัสดีตอนบ่าย';
-    if (hour >= 17 && hour < 21) return 'สวัสดีตอนเย็น';
-    return 'สวัสดีตอนดึก';
-  }
+  /// ประโยคทักทายเปลี่ยนวันละครั้ง (ไม่สุ่มใหม่ทุกครั้งที่สลับแท็บ)
+  String _greetingText() => Greetings.forDay(DateTime.now());
 
   Widget _buildGreeting() {
     return Padding(
@@ -457,7 +453,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   TextField(
                     controller: _callerNameController,
                     decoration: InputDecoration(
-                      hintText: 'เช่น แม่, เพื่อน',
+                      hintText: tr('เช่น แม่, เพื่อน'),
                       filled: true,
                       fillColor: AppColors.paperSoft,
                       contentPadding:
@@ -838,7 +834,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 maxLines: 5,
                 autofocus: true,
                 decoration: InputDecoration(
-                  hintText: 'เขียนสั้นๆ ก็ได้...',
+                  hintText: tr('เขียนสั้นๆ ก็ได้...'),
                   filled: true,
                   fillColor: AppColors.paperSoft,
                   contentPadding: const EdgeInsets.all(14),
@@ -912,7 +908,7 @@ class _HomeScreenState extends State<HomeScreen> {
       selectedItemColor: AppColors.berry,
       unselectedItemColor: AppColors.slateSoft,
       items: items
-          .map((e) => BottomNavigationBarItem(icon: Icon(e.$2), label: e.$1))
+          .map((e) => BottomNavigationBarItem(icon: Icon(e.$2), label: tr(e.$1)))
           .toList(),
     );
   }

@@ -63,5 +63,62 @@ class FakeCallService {
     );
   }
 
+  // ---------------- แจ้งเตือนเช็คอินรายวัน ----------------
+
+  static const String checkInPayload = 'checkin_reminder';
+  static const int _reminderBaseId = 100;
+  static const int reminderSlots = 14;
+
+  /// ตั้งแจ้งเตือนเช็คอินล่วงหน้าหลายวัน (แทนที่ของเดิมทั้งหมด)
+  /// [messages] = รายการ (หัวข้อ, ข้อความ) สลับใช้ไปเรื่อยๆ
+  Future<void> scheduleCheckInReminders(
+    List<DateTime> times,
+    List<(String, String)> messages,
+  ) async {
+    await cancelCheckInReminders();
+    if (messages.isEmpty) return;
+
+    const androidDetails = AndroidNotificationDetails(
+      'checkin_reminder_channel',
+      'เตือนเช็คอิน',
+      channelDescription: 'เตือนให้เช็คอินรายวัน',
+      importance: Importance.high,
+      priority: Priority.high,
+    );
+    const details = NotificationDetails(android: androidDetails);
+
+    for (var i = 0; i < times.length && i < reminderSlots; i++) {
+      final when = tz.TZDateTime.from(times[i], tz.local);
+      final msg = messages[i % messages.length];
+      for (final mode in [
+        AndroidScheduleMode.exactAllowWhileIdle,
+        AndroidScheduleMode.inexactAllowWhileIdle,
+      ]) {
+        try {
+          await _plugin.zonedSchedule(
+            _reminderBaseId + i,
+            msg.$1,
+            msg.$2,
+            when,
+            details,
+            androidScheduleMode: mode,
+            uiLocalNotificationDateInterpretation:
+                UILocalNotificationDateInterpretation.absoluteTime,
+            payload: checkInPayload,
+          );
+          break;
+        } catch (_) {
+          // ลองโหมดถัดไป (เช่น ยังไม่ได้อนุญาต exact alarm)
+        }
+      }
+    }
+  }
+
+  Future<void> cancelCheckInReminders() async {
+    for (var i = 0; i < reminderSlots; i++) {
+      await _plugin.cancel(_reminderBaseId + i);
+    }
+  }
+
   Future<void> cancelAll() => _plugin.cancelAll();
 }

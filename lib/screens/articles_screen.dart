@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../l10n/app_lang.dart';
 import '../services/article_read_service.dart';
+import '../services/article_release_service.dart';
 import '../services/badge_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_controller.dart';
@@ -46,7 +48,10 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
   }
 
   Widget _filterChips() {
-    final categories = [_all, ...Articles.categories];
+    final categories = [
+      _all,
+      ...Articles.categoriesOf(ArticleReleaseService.instance.visible),
+    ];
     return SizedBox(
       height: 40,
       child: ListView.separated(
@@ -81,8 +86,10 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
   @override
   Widget build(BuildContext context) {
     final visible = _selected == _all
-        ? Articles.all
-        : Articles.all.where((a) => a.category == _selected).toList();
+        ? ArticleReleaseService.instance.visible
+        : ArticleReleaseService.instance.visible
+            .where((a) => a.category == _selected)
+            .toList();
 
     return Scaffold(
       backgroundColor: AppColors.paper,
@@ -161,7 +168,7 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                article.title,
+                article.displayTitle,
                 style: AppTextStyles.journalQuestion.copyWith(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -169,7 +176,7 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                article.excerpt,
+                article.displayExcerpt,
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.body.copyWith(

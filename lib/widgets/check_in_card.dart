@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../l10n/app_lang.dart';
 import '../services/badge_service.dart';
 import '../services/check_in_service.dart';
+import '../services/checkin_reminder_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
@@ -40,6 +42,8 @@ class _CheckInCardState extends State<CheckInCard> {
       _state = result.state;
       _busy = false;
     });
+    // เช็คอินแล้ว: ยกเลิกเตือน 3 ทุ่มของวันนี้
+    CheckInReminderService.instance.refresh();
     if (!result.alreadyCheckedIn) {
       final fresh = await BadgeService.instance.evaluate(notify: false);
       var msg = 'เช็คอินแล้ว ได้ +${result.earned} คะแนน';

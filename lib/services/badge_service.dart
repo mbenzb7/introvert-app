@@ -1,5 +1,6 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../l10n/app_lang.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'app_messenger.dart';
 import 'check_in_service.dart';

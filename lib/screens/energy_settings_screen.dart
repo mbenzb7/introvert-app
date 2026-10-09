@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../l10n/app_lang.dart';
 import '../services/social_energy_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';

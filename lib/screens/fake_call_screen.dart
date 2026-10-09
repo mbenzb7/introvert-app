@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../l10n/app_lang.dart';
 
 /// สีหน้าจอโทรเข้าแบบโทรศัพท์ทั่วไป ไม่เปลี่ยนตามธีมของแอป
 const _kCallBg = Color(0xFF202124);

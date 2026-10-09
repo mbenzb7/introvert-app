@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../l10n/app_lang.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
@@ -46,7 +47,7 @@ class _EnergyBarChartState extends State<EnergyBarChart> {
     final chosen = data[selected];
 
     return Semantics(
-      label: 'กราฟจำนวนครั้งที่เข้าสังคม ${chosen.description} ${chosen.value} ครั้ง',
+      label: tr('กราฟจำนวนครั้งที่เข้าสังคม ${chosen.description} ${chosen.value} ครั้ง'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

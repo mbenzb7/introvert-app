@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../l10n/app_lang.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../data/articles.dart';
@@ -22,14 +23,14 @@ class ArticleDetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(article.category.toUpperCase(), style: AppTextStyles.eyebrow),
+            Text(tr(article.category).toUpperCase(), style: AppTextStyles.eyebrow),
             const SizedBox(height: 8),
-            Text(article.title, style: AppTextStyles.greeting),
+            Text(article.displayTitle, style: AppTextStyles.greeting),
             const SizedBox(height: 6),
             Text('อ่านประมาณ ${article.readMinutes} นาที', style: AppTextStyles.body),
             const SizedBox(height: 22),
             Text(
-              article.body,
+              article.displayBody,
               style: AppTextStyles.body.copyWith(
                 color: AppColors.textStrong,
                 fontSize: 15,

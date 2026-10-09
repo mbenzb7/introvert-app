@@ -1,7 +1,8 @@
 import '../services/badge_service.dart';
 import '../services/panic_stats_service.dart';
 import 'dart:math';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../l10n/app_lang.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
@@ -79,7 +80,7 @@ class _PanicScreenState extends State<PanicScreen>
   }
 
   void _copyExcuse() {
-    Clipboard.setData(ClipboardData(text: _excuse));
+    Clipboard.setData(ClipboardData(text: tr(_excuse)));
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('คัดลอกข้อความแล้ว')),
     );

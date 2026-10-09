@@ -8,6 +8,9 @@ import 'screens/fake_call_screen.dart';
 import 'services/fake_call_service.dart';
 import 'services/app_messenger.dart';
 import 'services/sync_service.dart';
+import 'services/article_release_service.dart';
+import 'services/checkin_reminder_service.dart';
+import 'l10n/app_lang.dart' show AppLang;
 
 final navigatorKey = GlobalKey<NavigatorState>();
 
@@ -20,6 +23,8 @@ void main() async {
 
   await FakeCallService.instance.init(
     onNotificationTap: (payload) {
+      // แจ้งเตือนเช็คอิน: แค่เปิดแอป ไม่ต้องขึ้นหน้าโทรเข้า
+      if (payload == FakeCallService.checkInPayload) return;
       navigatorKey.currentState?.push(
         MaterialPageRoute(
           builder: (_) => FakeCallScreen(callerName: payload ?? 'ไม่ทราบชื่อ'),
@@ -29,6 +34,9 @@ void main() async {
   );
 
   await ThemeController.instance.load();
+  await AppLang.instance.load();
+  await ArticleReleaseService.instance.load();
+  CheckInReminderService.instance.refresh();
 
   runApp(const IntrovertApp());
 }
@@ -43,18 +51,23 @@ class IntrovertApp extends StatefulWidget {
 class _IntrovertAppState extends State<IntrovertApp>
     with WidgetsBindingObserver {
   final _theme = ThemeController.instance;
+  final _lang = AppLang.instance;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _theme.addListener(_onThemeChanged);
+    _lang.addListener(_onThemeChanged);
+    _lang.addListener(CheckInReminderService.instance.refresh);
     SyncService.instance.start();
   }
 
   @override
   void dispose() {
     _theme.removeListener(_onThemeChanged);
+    _lang.removeListener(_onThemeChanged);
+    _lang.removeListener(CheckInReminderService.instance.refresh);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -67,8 +80,10 @@ class _IntrovertAppState extends State<IntrovertApp>
     // กลับเข้าแอป: ดึงข้อมูลล่าสุด / ออกจากแอป: ส่งการเปลี่ยนแปลงขึ้น cloud
     if (state == AppLifecycleState.paused) {
       SyncService.instance.syncNow();
+      CheckInReminderService.instance.refresh();
     } else if (state == AppLifecycleState.resumed) {
       SyncService.instance.syncIfDue();
+      CheckInReminderService.instance.refresh();
     }
   }
 
