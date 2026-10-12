@@ -47,6 +47,10 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "introverter/system")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "updateWidget" -> {
+                        FakeCallWidgetProvider.refreshAll(applicationContext)
+                        result.success(true)
+                    }
                     // Android 14+ แอปทั่วไปต้องให้ผู้ใช้เปิดสิทธิ์ "แจ้งเตือนแบบเต็มจอ" เอง
                     "canUseFullScreenIntent" -> {
                         if (Build.VERSION.SDK_INT >= 34) {

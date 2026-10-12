@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_fake_call_label">โทรปลอม</string>
+    <string name="widget_fake_call_description">แตะครั้งเดียวเพื่อให้มีสายเรียกเข้าปลอม ตามค่าที่ตั้งไว้ในแอป</string>
+</resources>

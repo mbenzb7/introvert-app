@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// ค่าตั้งของโทรปลอมที่ผู้ใช้ปรับ (ชื่อผู้โทร, โหมดเวลา, จำนวน, หน่วย) เก็บในเครื่อง
@@ -50,5 +51,9 @@ class FakeCallSettingsService {
     await prefs.setString(_kMode, s.timeMode);
     await prefs.setString(_kAmount, s.customAmount);
     await prefs.setString(_kUnit, s.customUnit);
+    // ให้วิดเจ็ตหน้าจอหลักแสดงค่าล่าสุด
+    try {
+      await const MethodChannel('introverter/system').invokeMethod('updateWidget');
+    } catch (_) {}
   }
 }
